@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Park Tennis</title>
+<meta name="description" content="A cartoon tennis game in a sunny park. Make your player, then play the computer or a friend.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17384d;--mid:#4b6a7c;--paper:#fff;--line:#d3e3ea;--sun:#ffd23f;--coral:#f2543a;--blue:#2673b8}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fd2f7}
+body{color:var(--ink);font:500 16px/1.4 "M PLUS Rounded 1c","Nunito","Arial Rounded MT Bold",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#app{position:fixed;inset:0}#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+#load{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:22px;font-weight:700;pointer-events:none}
+h1,h2,p{margin:0}h1,h2{font-weight:800;line-height:1.05}
+button{font:inherit;font-weight:700;color:var(--ink);min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:22px;background:var(--paper);cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--blue)}button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button.main{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:800;font-size:20px;min-height:56px;border-radius:28px;box-shadow:0 5px 0 #b93621}
+button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #b93621}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:6px 8px}
+.lab{display:block;font-weight:700;font-size:14px;color:var(--mid);margin-bottom:5px}
+
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(16px,5vh,52px) 16px clamp(16px,4vh,36px);gap:16px;overflow-y:auto}
+#title h1{font-size:clamp(50px,11vw,112px);color:#fff;letter-spacing:-.03em;text-align:center;text-shadow:0 4px 0 var(--blue),0 8px 0 #174f86}
+.card{background:var(--paper);border-radius:28px;padding:20px;width:min(100%,520px);display:grid;gap:14px;box-shadow:0 6px 0 rgba(23,56,77,.22)}
+#levelRow.off{opacity:.35;pointer-events:none}
+
+#setup{position:absolute;right:16px;top:16px;bottom:16px;width:min(390px,54vw);background:var(--paper);border-radius:28px;box-shadow:0 6px 0 rgba(23,56,77,.22);overflow:hidden}
+#form{height:100%;display:flex;flex-direction:column}#fields{flex:1;overflow-y:auto;padding:18px 20px 8px;display:grid;gap:14px;align-content:start}
+#setup header{display:flex;justify-content:space-between;align-items:center;gap:8px}#setup h2{font-size:28px}
+#name{width:100%;min-height:48px;font:inherit;font-weight:700;font-size:18px;color:var(--ink);background:#eef6fa;border:2px solid var(--line);border-radius:16px;padding:8px 14px;user-select:text;-webkit-user-select:text}
+#outfit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kit{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:16px;font-size:14px}.kit i{width:34px;height:34px;border-radius:50%;border:2px solid #17384d33}
+#hair{flex-wrap:wrap}#hair button{flex:1 1 40%}
+.dots{display:flex;gap:4px;justify-content:space-between}.dot{width:44px;min-height:44px;padding:0;border-radius:50%;background:var(--c)!important;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.dot[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px var(--blue)}
+#setup footer{display:flex;gap:10px;padding:12px 20px 20px;border-top:2px solid var(--line)}#go{flex:1}#back{min-height:56px;border-radius:28px}
+
+#hud{position:absolute;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#board{position:absolute;left:12px;top:12px;border-collapse:separate;border-spacing:0;background:var(--ink);color:#fff;border-radius:14px;overflow:hidden;font-weight:700;font-size:16px}
+#board td{padding:5px 10px;height:32px;text-align:center}#board td:first-child{text-align:left;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:26px;position:relative}
+#board td:nth-child(2){background:var(--blue);min-width:34px}#board td:nth-child(3){background:#fff;color:var(--ink);min-width:44px;font-weight:800}
+#board .serving td:first-child::before{content:"";position:absolute;left:9px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#e4ff3a}
+#pauseBtn{position:absolute;right:12px;top:12px}
+#call{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%) scale(.7);opacity:0;transition:.18s;text-align:center;width:94%}
+#call.on{opacity:1;transform:translate(-50%,-50%)}
+#callBig{display:block;font-size:clamp(44px,9vw,92px);font-weight:800;line-height:1;color:#fff;letter-spacing:-.02em;text-shadow:0 3px 0 var(--ink),0 0 14px rgba(23,56,77,.55)}
+#callSmall{display:inline-block;margin-top:10px;font-size:clamp(18px,3vw,26px);font-weight:800;background:var(--sun);border-radius:20px;padding:4px 18px}#callSmall:empty{display:none}
+#hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;background:rgba(23,56,77,.88);color:#fff;border-radius:20px;padding:8px 18px;text-align:center;font-weight:700}#hint:empty{display:none}
+.split #hud::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff}.split.tall #hud::after{left:0;right:0;width:auto;top:50%;bottom:auto;height:4px;margin:-2px 0 0}
+.pop{position:absolute;transform:translate(-50%,-50%);font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 8px rgba(23,56,77,.7);animation:pop .85s both}.pop.perfect{color:#e4ff3a;font-size:34px}.pop.weak{color:#ffc4b5}
+@keyframes pop{0%{opacity:0;margin-top:12px}20%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-34px}}
+#stick{display:none;position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.75);pointer-events:none}#knob{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:#fff}
+#pause,#end{position:absolute;inset:0;display:grid;place-items:center;padding:16px;overflow-y:auto}#pause{background:rgba(23,56,77,.45)}#end{place-items:center end}#end .card{width:min(100%,400px)}
+#pause h2,#end h2{font-size:clamp(32px,6vw,46px)}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}dt{font-weight:800}dd{margin:0}
+#end header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}#endScore{font-size:36px;font-weight:800;color:var(--coral);white-space:nowrap}
+#stats{width:100%;border-collapse:collapse;table-layout:fixed}#stats th,#stats td{padding:5px 0;text-align:center;border-bottom:2px solid var(--line);overflow:hidden;text-overflow:ellipsis}#stats th:first-child{text-align:left;font-weight:500}#stats td{font-weight:800;font-size:18px}
+@media(max-width:639px){#end{place-items:end center}#setup{left:8px;right:8px;width:auto;bottom:8px;top:auto;height:58%}#fields{padding:14px 16px 6px;gap:10px}#setup footer{padding:10px 16px 14px}#setup h2{font-size:24px}#hint{font-size:14px;padding:6px 14px}#board{font-size:14px}#board td:first-child{max-width:120px}}
+@media(max-height:560px){.card{padding:14px;gap:9px}#title{padding-block:10px}#title h1{font-size:44px}}
+@media(prefers-reduced-motion:reduce){#call,.pop{transition:none;animation-duration:.01s;animation-delay:.6s}}
+</style>
+</head>
+<body>
+<div id="app" data-screen="title">
+  <canvas id="view" tabindex="-1" aria-label="Tennis court in a park"></canvas>
+  <div id="load">Rolling out the net…</div>
+
+  <section id="title" hidden>
+    <h1>Park Tennis</h1>
+    <div class="card">
+      <div class="seg" id="mode"><button data-v="cpu">Play the computer</button><button data-v="two">Two players</button></div>
+      <div id="levelRow"><span class="lab">Computer skill</span><div class="seg" id="level"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button></div></div>
+      <div><span class="lab">First to</span><div class="seg" id="games"><button data-v="1">1 game</button><button data-v="3">3 games</button><button data-v="6">6 games</button></div></div>
+      <button class="main" id="start">Choose your player</button>
+    </div>
+  </section>
+
+  <section id="setup" hidden>
+    <form id="form" autocomplete="off">
+      <div id="fields">
+        <header><h2 id="who">Your player</h2><button type="button" id="shuffle">Shuffle</button></header>
+        <div><label class="lab" for="name">Name</label><input id="name" maxlength="12" placeholder="Type a name" spellcheck="false"></div>
+        <div><span class="lab">Gender</span><div class="seg" id="gender"></div></div>
+        <div><span class="lab">Style</span><div id="outfit"></div></div>
+        <div><span class="lab">Hair</span><div class="seg" id="hair"></div></div>
+        <div><span class="lab">Hair colour</span><div class="dots" id="hairColor"></div></div>
+        <div><span class="lab">Skin tone</span><div class="dots" id="skin"></div></div>
+      </div>
+      <footer><button type="button" id="back">Back</button><button class="main" id="go">Play</button></footer>
+    </form>
+  </section>
+
+  <section id="hud" hidden>
+    <table id="board"><tbody><tr id="r0"><td id="n0"></td><td id="g0">0</td><td id="p0">0</td></tr><tr id="r1"><td id="n1"></td><td id="g1">0</td><td id="p1">0</td></tr></tbody></table>
+    <button id="pauseBtn">Pause</button>
+    <div id="call" role="status"><span id="callBig"></span><span id="callSmall"></span></div>
+    <div id="pops"></div><div id="stick"><div id="knob"></div></div><div id="hint"></div>
+  </section>
+
+  <section id="pause" hidden>
+    <div class="card">
+      <h2>Paused</h2>
+      <dl>
+        <dt>Mouse</dt><dd>WASD or arrows to run, point to aim, click to swing</dd>
+        <dt>Keyboard</dt><dd>Hold Space and steer the target, let go to swing</dd>
+        <dt>Touch</dt><dd>Left thumb runs. Right thumb drags to aim, lift to swing</dd>
+        <dt>Two players</dt><dd>WASD and Space against arrows and Enter</dd>
+      </dl>
+      <p>Swing as the ring around you turns green. Good timing hits harder and straighter.</p>
+      <button class="main" id="resume">Resume</button>
+      <div class="row"><button id="restart">Restart match</button><button class="mute">Sound: on</button><button id="quit">Main menu</button></div>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <div class="card" id="endCard">
+      <header><h2 id="endTitle"></h2><span id="endScore"></span></header>
+      <table id="stats"></table><p id="best"></p>
+      <div class="row"><button class="main" id="again">Play again</button><button id="menu">Main menu</button></div>
+    </div>
+  </section>
+</div>
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<script src="character.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

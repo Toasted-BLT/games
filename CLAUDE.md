@@ -9,7 +9,7 @@ Browser games, served by GitHub Pages from `main` at https://toasted-blt.github.
 - `<game-folder>/index.html`: one folder per game, with any scripts, art or libraries it needs beside it, named in lowercase letters, digits and hyphens.
 - `<game-folder>/NOTES.md`: how that game works and why.
 - `<game-folder>/source/`: only when a game has originals that aren't in the finished version, such as large artwork or code that gets built.
-- `<game-folder>/tests/`: automated tests, for games that have them. `tests/` at the top level holds what they share.
+- `<game-folder>/tests/`: automated tests, for games that have them. `tests/` at the top level holds the helpers they share. They need Node.js, and most need Playwright with its Chromium browser.
 
 If the `toasted-blt-games` skill is available, use it to add or publish games.
 
@@ -24,7 +24,7 @@ If the `toasted-blt-games` skill is available, use it to add or publish games.
 
 ## Adding a game
 
-Add its folder, `index.html`, `NOTES.md`, menu entry and README line together. Write the notes in the chat where the game was made if possible, since that is where the reasons are known. Use these headings: What it is, How it is built, Where to change things, Decisions, How to test, Known limits, Ideas, Change log.
+Add its folder, `index.html`, `NOTES.md`, menu entry and README line together. Write the notes in the chat where the game was made if possible, since that is where the reasons are known. Use these headings: What it is, How it is built, Where to change things, Decisions, Saved data, How to test, Known limits, Ideas, Change log.
 
 ## House rules
 

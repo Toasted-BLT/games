@@ -64,8 +64,24 @@ In localStorage: `ltb-cfg` (setup choices) and `ltb-save` (the match, saved at t
 3. Set every crab to a computer player, speed it up with the speed button, and let a 3-round match finish. Repeat for each Edges setting.
 4. Check at phone width.
 
+### Automated tests
+
+These need Node.js and Playwright with its Chromium browser. Run them from the `games` folder. Each one prints `ok` or `FAIL` for every check.
+
+| Command | What it does |
+|---|---|
+| `node tests/run.mjs low-tide-barrage` | Runs all three below, in under a minute |
+| `node low-tide-barrage/tests/rules.mjs` | Checks every weapon and item, falling, wind, edges, tide, pearls and points on a flat beach |
+| `node low-tide-barrage/tests/matches.mjs` | Computer crabs play whole matches with every kind of edge and wind, and each skill plays the others |
+| `node low-tide-barrage/tests/play.mjs` | Plays through the menus and controls: mouse, keyboard, touch, two people, shop, saving and continuing |
+
+The game keeps its workings private, so the tests load a copy of the page with one extra line that lets them look inside (`tests/lib/open.mjs`). `index.html` itself has nothing added for testing.
+
+In two-crab matches, the better computer crab won 92% of rounds (mid against easy), 78% (hard against mid) and 93% (hard against easy). If you change their aim on purpose, change `SKILL` in `matches.mjs` to match.
+
 ## Known limits
 
+- **Bug: some landings are missed.** In `stepCrabs`, a crab that comes within 1 of the sand is set down without the landing check. In 93 test falls, the parasol wasn't used up in 80, so one can last a whole match, and 18 of 93 falls without a parasol did no damage. The tests report this as a known bug.
 - One screen only. Playing from different devices would need a server.
 - Sound and touch had not been tried on a real phone when these notes were written, only at phone size in a desktop browser.
 - Difficulty and prices are first guesses.
@@ -80,4 +96,4 @@ In localStorage: `ltb-cfg` (setup choices) and `ltb-save` (the match, saved at t
 ## Change log
 
 - **2026-12-22:** First version.
-- **2026-12-24:** Moved into its own folder. Added these notes. Moved the menu picture out of the menu page into `cover.jpg`; the picture is the same.
+- **2026-12-24:** Moved into its own folder. Added these notes. Moved the menu picture out of the menu page into `cover.jpg`; the picture is the same. Added automated tests in `tests/`; the game itself didn't change.

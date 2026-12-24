@@ -14,6 +14,8 @@ export function check(name, ok, detail = '') {
   console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name}${detail !== '' ? ` (${detail})` : ''}`);
   return ok;
 }
+// A bug that is already written down in the game's notes: reported, but not counted as a failure.
+export const known = (name, fixed, detail = '') => console.log(`  ${fixed ? 'FIXED? Turn this into a normal check, and update the notes:' : 'known bug:'} ${name}${detail !== '' ? ` (${detail})` : ''}`);
 export function report() {
   console.log(failed ? `\n${failed} of ${passed + failed} checks FAILED` : `\nAll ${passed} checks passed`);
   process.exitCode = failed ? 1 : 0;

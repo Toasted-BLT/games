@@ -98,7 +98,25 @@ Keep these names and keep old saves loading. A save holds its whole map, so chan
 
 Typing `gloam` in the browser console gives access to the running game, which helps to set up a situation quickly.
 
-The automated checks used while making the game (computer-against-computer games, balance runs and browser play-throughs) are not in this repository.
+### Automated tests
+
+These need Node.js, and `play.mjs` also needs Playwright with its Chromium browser. Run them from the `games` folder. Each one prints `ok` or `FAIL` for every check.
+
+| Command | What it does |
+|---|---|
+| `node tests/run.mjs gloamreach` | Runs all three below, in a minute or two |
+| `node gloamreach/tests/games.mjs` | The computer plays every single map, the campaign maps and 24 random maps to the end. Looks for impossible situations, unreachable towns and saves that don't load the same |
+| `node gloamreach/tests/balance.mjs` | 7,200 battles and 80 whole games to see whether the houses are evenly matched |
+| `node gloamreach/tests/play.mjs` | Plays in a browser at desktop and phone size: march, build, recruit, battle, end the day, save and load, and two people taking turns |
+
+They were written in December 2026 to replace the original checks, which were never saved. The first balance results were:
+
+| | Hearthguard | Tidewrack | Bramblekin | Orrery |
+|---|---|---|---|---|
+| Battles won (fair is 50%) | 50.5% | 51.0% | 42.7% | 55.9% |
+| Whole games won (fair is 25%) | 31.3% | 30.0% | 11.3% | 27.5% |
+
+The limits in `balance.mjs` are set around these numbers, so a pass means "no worse than before", not "fair". The battle numbers are steady. The whole-game numbers are rough: any change to the rules can move them by five to ten points by luck alone. After changing creatures on purpose, look at the new numbers and move the limits if you are happy with them.
 
 ## Known limits
 
@@ -108,7 +126,9 @@ The automated checks used while making the game (computer-against-computer games
 - Loading a save made before the graphics upgrade was not tested, though the save format did not change.
 - One screen only. Playing from different devices would need a server.
 - Saves stay in one browser. They don't move between devices or web addresses.
-- House balance was measured before the map changes. Battle numbers are the same since, but maps now have more woods and rivers. Computer-only games on the new maps ended in 20 to 88 days.
+- The 48% to 54% house balance under Decisions was measured with the original checks, before the map changes, and how the armies were chosen wasn't recorded. The newer tests choose armies their own way and find Bramblekin weaker, most of all in whole games. Results depend a lot on which troops are in the army.
+- In the 80 computer-only games on small four-house maps, the fourth seat won 46% and the first 13%. The cause hasn't been looked into.
+- Computer-only games in the tests ended in 19 to 86 days.
 - Reduced motion turns off the interface animations, but not movement in the 3D scenes or the battle screen shake.
 
 ## Ideas
@@ -122,4 +142,4 @@ The automated checks used while making the game (computer-against-computer games
 ## Change log
 
 - **2026-12-23:** First version, then the graphics upgrade: painted look, denser maps, rivers and bridges, creature animation, carved frames, and a light graphics mode.
-- **2026-12-24:** Added to the Toasted BLT site. Added these notes.
+- **2026-12-24:** Added to the Toasted BLT site. Added these notes. Added automated tests in `tests/`; the game itself didn't change.

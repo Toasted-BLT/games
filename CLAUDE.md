@@ -9,6 +9,7 @@ Browser games, served by GitHub Pages from `main` at https://toasted-blt.github.
 - `<game-folder>/index.html`: one folder per game, with any scripts, art or libraries it needs beside it, named in lowercase letters, digits and hyphens.
 - `<game-folder>/NOTES.md`: how that game works and why.
 - `<game-folder>/source/`: only when a game has originals that aren't in the finished version, such as large artwork or code that gets built.
+- `<game-folder>/tests/`: automated tests, for games that have them. `tests/` at the top level holds what they share.
 
 If the `toasted-blt-games` skill is available, use it to add or publish games.
 
@@ -17,7 +18,7 @@ If the `toasted-blt-games` skill is available, use it to add or publish games.
 1. Read its `NOTES.md` before changing anything. If it has none, write one from the code, marking guesses as guesses.
 2. Change only that game unless asked otherwise. Keep its folder name, because renaming it breaks shared links.
 3. Keep the names and format of anything saved in localStorage, or convert old saves. Every game shares one storage area, so each uses its own key prefix.
-4. Test in a browser at desktop and phone width (390 px): start a game, play a turn, and check for script errors and sideways scrolling.
+4. Test in a browser at desktop and phone width (390 px): start a game, play a turn, and check for script errors and sideways scrolling. If the game has a `tests` folder, also run `node tests/run.mjs <game-folder>`.
 5. Update `NOTES.md` in the same commit: whatever is no longer true, plus a dated line in the change log.
 6. After pushing, check that the live page matches the file. An old copy can linger for a few minutes.
 

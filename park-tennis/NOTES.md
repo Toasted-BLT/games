@@ -92,9 +92,19 @@ In localStorage, one entry named `park-tennis`: both players' looks and names, m
 
 Typing `parkTennis` in the browser console gives access to the running game. `parkTennis.step(1/120)` moves it on by one step, which is how whole matches were tested quickly.
 
-After changing `LEVELS` or the timing, play several matches at each level, because small changes had large effects. In the last tests the automated player won 26 points to 5 on Easy and 26 to 13 on Medium, and lost 16 to 31 on Hard. That was two short matches per level, so treat it as a rough guide. Its timing was imperfect, but it always ran to the right place, so people may find every level harder.
+### Automated tests
 
-The test scripts are not in this repository.
+These need Node.js and Playwright with its Chromium browser. Run them from the `games` folder. Each one prints `ok` or `FAIL` for every check.
+
+| Command | What it does |
+|---|---|
+| `node tests/run.mjs park-tennis` | Runs both below, in under a minute |
+| `node park-tennis/tests/difficulty.mjs` | An automated player plays 12 matches at each level, to see how hard they are |
+| `node park-tennis/tests/play.mjs` | Plays through the menus and controls: mouse, keyboard, touch, two players, pause, scoring, results and saved choices |
+
+After changing `LEVELS` or the timing, run `difficulty.mjs`, because small changes had large effects. The automated player won 89% of points on Easy, 73% on Medium and 35% on Hard. If you change the difficulty on purpose, change `EXPECT` in that file to match.
+
+The scripts were written in December 2026 to replace the original ones, which were never saved. The new player's reactions, timing and aim were set so that its results came out close to the old ones (84%, 67% and 34%, from two short matches per level). So it is good for spotting changes, but it doesn't show how hard the game is for people. It always knows the right place to run to, so people may find every level harder.
 
 ## Known limits
 
@@ -102,7 +112,7 @@ The test scripts are not in this repository.
 - Touch was only simulated, not tried on a real phone. Nobody had listened to the sounds.
 - It was tested without a graphics card, so speed on ordinary computers and phones is not known. If it runs slowly, the game lowers its sharpness by itself.
 - Two players need a keyboard. Playing from different devices would need a server.
-- Rallies can still be long: up to 82 shots in the last tests.
+- Rallies can still be long: up to 106 shots in the last tests.
 - No aces came up in the test matches, so serves may be too easy to return.
 - A person's rally shots always clear the net, so their mistakes go wide or long. Only the computer hits the net.
 - Everyone is right-handed.
@@ -123,4 +133,5 @@ The test scripts are not in this repository.
 ## Change log
 
 - **2026-12-22:** First version.
+- **2026-12-24:** Added automated tests in `tests/`; the game itself didn't change.
 - **2026-12-24:** Added to the Toasted BLT site. Added these notes. Added the 3D library's licence file.

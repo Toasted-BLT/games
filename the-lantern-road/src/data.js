@@ -240,7 +240,7 @@ export const SCENARIOS = [
   { id: 'threebeacons', name: 'The Watch-Fires', size: 'medium', seed: 77231, players: 3, neutral: 2, goal: 'beacons', sea: 0.35, text: 'The old signal line still stands. Whoever lights all of it is seen by everyone at once.' },
   { id: 'misers', name: 'A Miser’s Winter', size: 'medium', seed: 5150, players: 4, neutral: 1, goal: 'hoard', sea: 0.3, text: 'Coin buys oil, and oil buys morning. First to the hundred thousand wins.' },
   { id: 'splinterfall', name: 'Splinterfall', size: 'medium', seed: 31338, players: 4, neutral: 2, goal: 'splinter', sea: 0.45, text: 'A piece of the sun came down somewhere in the middle. It is not unguarded.' },
-  { id: 'longdark', name: 'The Long Dark', size: 'large', seed: 616, players: 4, neutral: 4, goal: 'conquest', sea: 0.45, text: 'The whole of the Gloamreach, four houses, and as many weeks as it takes.' },
+  { id: 'longdark', name: 'The Long Dark', size: 'large', seed: 616, players: 4, neutral: 4, goal: 'conquest', sea: 0.45, text: 'The whole of the Gloam, four houses, and as many weeks as it takes.' },
 ];
 export const CAMPAIGN = [
   { name: 'A Light in the Window', size: 'small', seed: 1201, players: 2, neutral: 1, goal: 'conquest', sea: 0.15, diff: 0, text: 'It is the four-hundredth night. Your scouts have seen another lit window across the valley, and whoever is behind it has seen yours. Neither of you has oil enough to be neighbours.' },

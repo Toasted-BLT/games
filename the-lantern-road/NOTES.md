@@ -1,4 +1,4 @@
-# Gloamreach: working notes
+# The Lantern Road: working notes
 
 ## What it is
 
@@ -8,7 +8,7 @@ The genre is the hero-and-town strategy game of the 1990s. The world, houses, cr
 
 It has six single maps, random maps, a five-chapter campaign, four difficulty levels, and four ways to win.
 
-Play it at https://toasted-blt.github.io/games/gloamreach/
+Play it at https://toasted-blt.github.io/games/the-lantern-road/
 
 ## How it is built
 
@@ -76,7 +76,7 @@ After changing creature numbers, play both sides of several battles. Small chang
 
 ## Saved data
 
-In localStorage, all starting with `gloam:`:
+In localStorage, all starting with `gloam:`. Changing that would lose people's saves:
 
 - `auto`: the automatic save
 - `s1` to `s4`: the save slots
@@ -88,7 +88,7 @@ Keep these names and keep old saves loading. A save holds its whole map, so chan
 
 ## How to test
 
-1. In the `games` folder run `python3 -m http.server`, then open `http://localhost:8000/gloamreach/`.
+1. In the `games` folder run `python3 -m http.server`, then open `http://localhost:8000/the-lantern-road/`.
 2. Start a single map. March, pick something up, enter the town, build, recruit and end the day.
 3. Fight a battle: move, attack, cast a spell, then press **Finish quickly**.
 4. Save, reload the page, and load the save.
@@ -104,10 +104,10 @@ These need Node.js, and `play.mjs` also needs Playwright with its Chromium brows
 
 | Command | What it does |
 |---|---|
-| `node tests/run.mjs gloamreach` | Runs all three below, in a minute or two |
-| `node gloamreach/tests/games.mjs` | The computer plays every single map, the campaign maps and 24 random maps to the end. Looks for impossible situations, unreachable towns and saves that don't load the same |
-| `node gloamreach/tests/balance.mjs` | 7,200 battles and 80 whole games to see whether the houses are evenly matched |
-| `node gloamreach/tests/play.mjs` | Plays in a browser at desktop and phone size: march, build, recruit, battle, end the day, save and load, and two people taking turns |
+| `node tests/run.mjs the-lantern-road` | Runs all three below, in a minute or two |
+| `node the-lantern-road/tests/games.mjs` | The computer plays every single map, the campaign maps and 24 random maps to the end. Looks for impossible situations, unreachable towns and saves that don't load the same |
+| `node the-lantern-road/tests/balance.mjs` | 7,200 battles and 80 whole games to see whether the houses are evenly matched |
+| `node the-lantern-road/tests/play.mjs` | Plays in a browser at desktop and phone size: march, build, recruit, battle, end the day, save and load, and two people taking turns |
 
 They were written in December 2026 to replace the original checks, which were never saved. The first balance results were:
 
@@ -143,3 +143,4 @@ The limits in `balance.mjs` are set around these numbers, so a pass means "no wo
 
 - **2026-12-23:** First version, then the graphics upgrade: painted look, denser maps, rivers and bridges, creature animation, carved frames, and a light graphics mode.
 - **2026-12-24:** Added to the Toasted BLT site. Added these notes. Added automated tests in `tests/`; the game itself didn't change.
+- **2026-12-24:** Renamed to The Lantern Road, and moved to a matching folder.

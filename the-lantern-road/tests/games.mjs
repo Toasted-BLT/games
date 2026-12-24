@@ -1,5 +1,5 @@
 // Plays whole games, computer against computer, with no graphics: every map, the campaign and random maps.
-// node gloamreach/tests/games.mjs [--random=24]
+// node the-lantern-road/tests/games.mjs [--random=24]
 import * as G from '../src/game.js';
 import { aiTurn } from '../src/ai.js';
 import { N8 } from '../src/mapgen.js';

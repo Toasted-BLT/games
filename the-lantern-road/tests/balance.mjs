@@ -1,5 +1,5 @@
 // Are the four houses evenly matched? Fights thousands of battles, then plays whole games, with no graphics.
-// node gloamreach/tests/balance.mjs [--battles=100] [--maps=20]
+// node the-lantern-road/tests/balance.mjs [--battles=100] [--maps=20]
 //   battles: for each pairing, side and week. maps: each is played four times, so every house has every seat.
 // The limits below are set around the results of December 2026. They catch changes; they don't prove the game is fair.
 import * as G from '../src/game.js';

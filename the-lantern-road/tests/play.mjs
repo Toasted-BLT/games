@@ -1,5 +1,5 @@
 // Plays the game through its own menus and controls in a real browser, at desktop and phone size.
-// node gloamreach/tests/play.mjs
+// node the-lantern-road/tests/play.mjs
 import { DESKTOP, PHONE, check, inBrowser, noSideScroll, report } from '../../tests/kit.mjs';
 
 // Light graphics and quick animations, so this doesn't need a graphics card. The desktop run also tries Full.
@@ -32,7 +32,7 @@ async function tapScene(page, phone, spot) { const [x, y] = spot; phone ? await 
 
 async function tour(page, url, phone) {
   const n = phone ? 'phone' : 'desktop';
-  await page.goto(url + 'gloamreach/'); await wait(page, () => window.gloam && document.querySelector('#menu')); await noSideScroll(page, `${n} menu`);
+  await page.goto(url + 'the-lantern-road/'); await wait(page, () => window.gloam && document.querySelector('#menu')); await noSideScroll(page, `${n} menu`);
   if (!phone) for (const g of ['full', 'light']) { await press(page, '[data-m="set"]'); await press(page, `[data-g="${g}"]`); await press(page, '#dlg .go'); await page.waitForTimeout(500); check(`${g} graphics can be chosen`, (await page.evaluate(() => gloam.app.opts.gfx)) === g); }
   await begin(page); check(`${n}: a single map starts`, await page.evaluate(() => gloam.app.S.day === 1 && !!gloam.app.sel)); await noSideScroll(page, `${n} map`);
 
@@ -77,7 +77,7 @@ await inBrowser([
   { name: 'desktop', view: DESKTOP, init, run: (page, url) => tour(page, url, false) },
   { name: 'phone', view: PHONE, init, run: (page, url) => tour(page, url, true) },
   { name: 'two people', view: DESKTOP, init, run: async (page, url) => {
-    await page.goto(url + 'gloamreach/'); await begin(page, true); check('two people: player 1 goes first', await page.evaluate(() => gloam.map.viewer === 0 && !gloam.app.S.players[1].ai));
+    await page.goto(url + 'the-lantern-road/'); await begin(page, true); check('two people: player 1 goes first', await page.evaluate(() => gloam.map.viewer === 0 && !gloam.app.S.players[1].ai));
     const turn = async (viewer, day) => { await press(page, '[data-c="end"]'); await wait(page, () => document.querySelector('#dlg h2')); if (await page.locator('#dlg h2', { hasText: 'End the day?' }).count()) await press(page, '#dlg .go'); await page.click('text=Light the lamp'); await wait(page, ([v, d]) => gloam.map.viewer === v && gloam.app.S.day === d, [viewer, day]); await settle(page, onMap); };
     await turn(1, 1); check('two people: the turn passes to player 2', await page.evaluate(() => gloam.app.sel?.owner === 1)); await turn(0, 2); check('two people: and back, on a new day', await page.evaluate(() => gloam.app.sel?.owner === 0));
   } },

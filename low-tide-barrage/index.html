@@ -293,7 +293,8 @@ function stepShot(s){
 function stepCrabs(){
  let busy=false;
  for(const c of P){if(!c.on)continue;const y=ground(c.x);c.ouch=Math.max(0,(c.ouch||0)-DT);c.kick=Math.max(0,(c.kick||0)-DT*4);
-  if(c.y<y-1){busy=true;c.vy=(c.vy||0)+G*2*DT;c.open=c.fell>16&&c.bag.parasol>0;if(c.open)c.vy=Math.min(c.vy,70);c.y+=c.vy*DT;c.fell+=c.vy*DT;
+  if(c.y<y-1||(c.vy>0&&c.y-y<5)){busy=true; // still moving means still to land, however close the sand is
+   c.vy=(c.vy||0)+G*2*DT;c.open=c.fell>16&&c.bag.parasol>0;if(c.open)c.vy=Math.min(c.vy,70);c.y+=c.vy*DT;c.fell+=c.vy*DT;
    if(c.y>=y){c.y=y;if(c.fell>30){if(c.bag.parasol>0){c.bag.parasol--;text(c.x,c.y-46,'Soft landing','#fff')}else hurt(c,(c.fell-30)*.35+3,c.by)}c.fell=0;c.vy=0;c.open=false}}
   else{if(c.y-y<5)c.y=y;c.vy=0;if(phase!=='fly')c.fell=0}}
  return busy}

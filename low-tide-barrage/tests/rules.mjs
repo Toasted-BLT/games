@@ -1,6 +1,6 @@
 // Checks the rules one at a time on a flat beach: every weapon and item, falling, wind, edges, tide, pearls and points.
 // node low-tide-barrage/tests/rules.mjs
-import { check, inBrowser, known, report } from '../../tests/kit.mjs';
+import { check, inBrowser, report } from '../../tests/kit.mjs';
 import { init, open } from './lib/open.mjs';
 
 const helpers = () => {
@@ -33,11 +33,10 @@ await inBrowser([{ name: 'rules', init, run: async (page, url) => {
   console.log('Items');
   const item = await run(() => { const L = ltb, o = {}; const give = (id, x = {}) => { beach(); Object.assign(L.P[0], x); L.P[0].bag[id] = 1; L.useItem(id); return L.P[0]; };
     o.kelp = give('kelp', { hp: 40 }).hp; const f = give('kelp'); o.full = f.bag.kelp; o.legs = give('legs').fuel; const b = give('bubble'); L.hurt(b, 30, 1); o.soak = [b.hp, b.shield]; L.hurt(b, 30, 1); o.burst = [b.hp, b.shield];
-    const falls = (parasol) => { let n = 0, hurt = 0, used = 0; for (let d = 40; d <= 160; d += 1.3) { beach({ at: [600, 900] }); const p = L.P[0]; if (parasol) p.bag.parasol = 1; p.y = 400 - d; L.set({ phase: 'settle' }); for (let i = 0; i < 400; i++) L.step(); n++; if (p.hp < 100) hurt++; if (parasol && !p.bag.parasol) used++; } return { n, hurt, used }; }; o.bare = falls(false); o.parasol = falls(true); return o; });
+    const falls = (parasol, from = 40, to = 160) => { let n = 0, hurt = 0, used = 0; for (let d = from; d <= to; d += 1.3) { beach({ at: [600, 900] }); const p = L.P[0]; if (parasol) p.bag.parasol = 1; p.y = 400 - d; L.set({ phase: 'settle' }); for (let i = 0; i < 400; i++) L.step(); n++; if (p.hp < 100) hurt++; if (parasol && !p.bag.parasol) used++; } return { n, hurt, used }; }; o.bare = falls(false); o.parasol = falls(true); o.short = falls(true, 2, 28); return o; });
   check('kelp restores 35 health', item.kelp === 75); check('kelp is kept when health is full', item.full === 1); check('quick legs add 120', item.legs === 180);
   check('a bubble soaks up 50 damage', item.soak.join() === '100,20' && item.burst.join() === '90,0', item.burst.join()); 
-  check('long falls usually hurt', item.bare.hurt > item.bare.n * 0.7); check('never with a parasol', item.parasol.hurt === 0);
-  known('some long falls do no damage', item.bare.hurt === item.bare.n, `${item.bare.n - item.bare.hurt} of ${item.bare.n}`); known('a parasol often isn’t used up', item.parasol.used === item.parasol.n, `${item.parasol.n - item.parasol.used} of ${item.parasol.n} falls`);
+  check('every long fall hurts', item.bare.hurt === item.bare.n, `${item.bare.hurt} of ${item.bare.n}`); check('a parasol prevents the harm', item.parasol.hurt === 0); check('and is used up', item.parasol.used === item.parasol.n, `${item.parasol.used} of ${item.parasol.n} falls`); check('short drops do no harm', item.short.hurt === 0 && item.short.used === 0);
 
   console.log('Wind, edges and tide');
   const drift = await run(() => [-40, 0, 40].map((w) => { beach(); ltb.set({ wind: w }); return shoot('pebble', 90, 60).blasts[0]?.x; })); check('wind carries shots its way', drift[0] < drift[1] - 20 && drift[2] > drift[1] + 20, drift.map(Math.round).join(', '));

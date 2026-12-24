@@ -81,7 +81,6 @@ In two-crab matches, the better computer crab won 92% of rounds (mid against eas
 
 ## Known limits
 
-- **Bug: some landings are missed.** In `stepCrabs`, a crab that comes within 1 of the sand is set down without the landing check. In 93 test falls, the parasol wasn't used up in 80, so one can last a whole match, and 18 of 93 falls without a parasol did no damage. The tests report this as a known bug.
 - One screen only. Playing from different devices would need a server.
 - Sound and touch had not been tried on a real phone when these notes were written, only at phone size in a desktop browser.
 - Difficulty and prices are first guesses.
@@ -97,3 +96,4 @@ In two-crab matches, the better computer crab won 92% of rounds (mid against eas
 
 - **2026-12-22:** First version.
 - **2026-12-24:** Moved into its own folder. Added these notes. Moved the menu picture out of the menu page into `cover.jpg`; the picture is the same. Added automated tests in `tests/`; the game itself didn't change.
+- **2026-12-24:** Fixed missed landings in `stepCrabs`: a parasol is now always used up by a long fall, and long falls always hurt without one.

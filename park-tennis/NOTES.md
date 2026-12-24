@@ -16,6 +16,7 @@ Plain scripts with no build step. The 3D drawing uses Three.js 0.160 (`three.min
 |---|---|
 | `index.html` | Styles, menus, scoreboard and pause screen. Loads the scripts in the order below |
 | `three.min.js` | The 3D library. Don't edit |
+| `three-LICENSE.txt` | The 3D library's licence. Keep it beside the library |
 | `world.js` | The park: light, sky, court, net, hedge, trees, benches, clouds, kite. Also `COURT`, the court measurements |
 | `character.js` | The players and crowd: looks, body, face, hair, racket and animation |
 | `game.js` | Everything else: saving, sound, ball, scoring, serving, strokes, computer player, input, cameras, menus |
@@ -107,7 +108,6 @@ The test scripts are not in this repository.
 - Everyone is right-handed.
 - Sound can only be turned off from the pause screen.
 - Reduced motion stops the title screen camera and the message animations, but not the rest of the 3D scene.
-- `three.min.js` carries its copyright and MIT notice at the top, but the full licence text isn't in the folder yet.
 - Three.js 0.160 is the last version with a file that loads as a plain script. A newer one would mean switching to modules, and then double-clicking `index.html` would no longer work.
 
 ## Ideas
@@ -123,4 +123,4 @@ The test scripts are not in this repository.
 ## Change log
 
 - **2026-12-22:** First version.
-- **2026-12-24:** Added to the Toasted BLT site. Added these notes.
+- **2026-12-24:** Added to the Toasted BLT site. Added these notes. Added the 3D library's licence file.

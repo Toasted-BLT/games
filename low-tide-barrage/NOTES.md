@@ -8,7 +8,7 @@ Play it at https://toasted-blt.github.io/games/low-tide-barrage/
 
 ## How it is built
 
-Everything is in `index.html`: styles, page, then one script. There are no images or sound files. The art is drawn on a canvas and the sounds are generated. Only the two fonts load from outside (Google Fonts: Lilita One and Nunito), with fallbacks.
+Everything is in `index.html`: styles, page, then one script. Apart from `cover.jpg`, the menu picture, there are no image or sound files. The art is drawn on a canvas and the sounds are generated. Only the two fonts load from outside (Google Fonts: Lilita One and Nunito), with fallbacks.
 
 The script is divided by comment headings:
 
@@ -69,7 +69,7 @@ In localStorage: `ltb-cfg` (setup choices) and `ltb-save` (the match, saved at t
 - One screen only. Playing from different devices would need a server.
 - Sound and touch had not been tried on a real phone when these notes were written, only at phone size in a desktop browser.
 - Difficulty and prices are first guesses.
-- The menu page's picture of the game is stored inside the menu's `index.html`, so it doesn't update when the game changes.
+- `cover.jpg` is a screenshot, so it doesn't update when the game changes.
 
 ## Ideas
 
@@ -80,4 +80,4 @@ In localStorage: `ltb-cfg` (setup choices) and `ltb-save` (the match, saved at t
 ## Change log
 
 - **2026-12-22:** First version.
-- **2026-12-24:** Moved into its own folder. Added these notes.
+- **2026-12-24:** Moved into its own folder. Added these notes. Moved the menu picture out of the menu page into `cover.jpg`; the picture is the same.

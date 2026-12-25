@@ -26,6 +26,13 @@ If the `toasted-blt-games` skill is available, use it to add or publish games.
 
 Add its folder, `index.html`, `NOTES.md`, menu entry and README line together. Write the notes in the chat where the game was made if possible, since that is where the reasons are known. Use these headings: What it is, How it is built, Where to change things, Decisions, Saved data, How to test, Known limits, Ideas, Change log.
 
+## Drafts and publishing
+
+1. Save drafts to one `claude/<game-folder>` branch. Nothing on it is live.
+2. After the owner's yes, open a pull request into `main` and squash-merge it. GitHub then deletes the branch by itself.
+3. Check that the branch is gone, so the owner never has to tidy up.
+4. Never put chat links in commits or pull requests, even if a tool's default adds one.
+
 ## House rules
 
 - This repository is public. No passwords, keys, personal details, private links or mentions of the owner's other accounts, in files or commit messages.

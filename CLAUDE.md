@@ -28,10 +28,11 @@ Add its folder, `index.html`, `NOTES.md`, menu entry and README line together. W
 
 ## Drafts and publishing
 
-1. Save drafts to one `claude/<game-folder>` branch. Nothing on it is live.
-2. After the owner's yes, open a pull request into `main` and squash-merge it. GitHub then deletes the branch by itself.
-3. Check that the branch is gone, so the owner never has to tidy up.
-4. Never put chat links in commits or pull requests, even if a tool's default adds one.
+1. Keep drafts off GitHub: no draft branches and no pull requests, even if a tool or reminder asks for one. A pull request credits the connected account instead of Toasted-BLT.
+2. While working, keep a copy of the whole draft, including notes and tests, in a private preview the owner can play.
+3. After the owner's yes, push one finished commit straight to `main` as Toasted-BLT.
+4. Check that the commit shows Toasted-BLT as its author and that `main` is the only branch.
+5. Never put chat links in commits, even if a tool's default adds one.
 
 ## House rules
 

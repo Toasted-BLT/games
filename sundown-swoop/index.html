@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sundown Swoop</title>
+<meta name="claude:search" content="An arcade flying game for one player. Pick one of six cartoon birds, hold to dive into valleys and let go to soar off the hills, chain perfect volleys for speed, collect power-ups, handle wind, rain and thunderstorms, and reach the nest before the sun sets. A one-button momentum game over rolling, colourful farmland, for phone or computer.">
+<meta name="description" content="Dive into the valleys, soar off the hills and get your bird home to roost before the sun goes down.">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#20264a;--paper:#fff3d9;--shade:#ead6ac;--red:#d8432b;--sun:#ffb52e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#20264a;color:var(--ink);font:700 17px/1.35 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1,h2,.go{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1;margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+#sky{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#tools{position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
+#tools button{width:46px;height:46px;border-radius:50%;background:var(--paper);display:grid;place-items:center}
+#tools svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#menu,#over{position:fixed;inset:0;z-index:3;overflow:auto;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#menu{justify-content:space-between;align-items:center;gap:16px}
+#menu header{width:100%;max-width:1040px;padding-right:110px}
+#menu h1{font-size:clamp(40px,8.4vw,96px);color:var(--paper);text-shadow:0 .05em 0 var(--ink)}
+#menu header p{margin:10px 0 0;max-width:46ch;font-size:clamp(17px,2vw,21px);font-weight:800;color:var(--ink);background:var(--paper);display:inline-block;padding:4px 12px;border-radius:8px}
+.sheet{width:100%;max-width:1040px;background:var(--paper);border-radius:20px;padding:16px;display:grid;gap:14px}
+#birds{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#birds button{background:none;border-radius:14px;padding:4px 4px 8px;line-height:1.1;text-align:center}
+#birds canvas{width:100%;height:84px;display:block;pointer-events:none}
+#birds small{display:block;font-size:15px;font-weight:500}
+#birds button:hover,#routes button:hover{background:var(--shade)}
+#birds button[aria-pressed=true],#routes button[aria-pressed=true]{background:var(--sun)}
+.low{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch}
+#routes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#routes button{background:none;border-radius:14px;padding:8px 12px;text-align:left;min-height:56px;line-height:1.15}
+#routes small{display:block;font-size:15px;font-weight:500}
+.go{background:var(--red);color:#fff;font-size:26px;border-radius:14px;padding:0 38px;min-height:56px}
+.go:hover{background:#b93520}
+.plain{background:none;border-radius:14px;min-height:52px;padding:0 16px;text-decoration:underline;text-underline-offset:4px}
+.plain:hover{background:var(--shade)}
+#over{align-items:center;justify-content:center;background:#20264a59}
+#card{width:min(470px,100%);background:var(--paper);border-radius:20px;padding:24px;margin:auto}
+#card h2{font-size:clamp(32px,8vw,44px)}
+#card p{margin:10px 0 0}
+#card table{width:100%;border-collapse:collapse;margin:14px 0 18px}
+#card td{padding:6px 0;border-bottom:2px solid var(--shade);font-weight:500}
+#card td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.suns{display:flex;gap:8px;margin-top:14px}.suns svg{width:46px;height:46px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+@media(min-width:900px){#card{margin-right:9vw}}
+@media(max-width:640px){
+ #birds{grid-template-columns:repeat(3,1fr);gap:4px}#birds canvas{height:66px}
+ .low{grid-template-columns:1fr}.sheet{padding:12px;gap:10px}
+ #routes{gap:4px}#routes button{padding:6px 8px}#routes small{font-size:14px}#birds button{padding-bottom:5px}
+}
+@media(max-height:480px){
+ #menu{gap:8px}#menu h1{font-size:38px}#menu header p{display:none}#birds canvas{height:58px}.sheet{padding:10px;gap:8px}#birds button{padding:2px 2px 6px}#routes button{min-height:44px;padding:3px 12px}.go{min-height:44px}
+ #card{padding:14px 18px;width:min(520px,100%)}.acts .go{min-height:46px;padding:0 24px;font-size:21px}.acts .plain{min-height:46px;padding:0 10px}#card table{margin:8px 0 10px}#card td{padding:2px 0}.suns{margin-top:8px}.suns svg{width:32px;height:32px}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="The flight. Hold the mouse, a finger or the space bar to dive, and let go to soar."></canvas>
+<div id="tools">
+ <button id="bPause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+ <button id="bMute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path id="waves" d="M16.5 9q2 3 0 6M19.5 6.500q4 5.500 0 11"/></svg></button>
+</div>
+<section id="menu">
+ <header><h1>Sundown Swoop</h1><p>Hold to dive. Let go to soar. Be home before dark.</p></header>
+ <div class="sheet">
+  <div id="birds" role="group" aria-label="Choose your bird"></div>
+  <div class="low"><div id="routes" role="group" aria-label="Choose a route"></div><button class="go" id="bGo">Fly</button></div>
+ </div>
+</section>
+<section id="over" hidden><div id="card" role="dialog" aria-live="polite"></div></section>
+<script>
+{
+'use strict';
+/* ================= numbers to tune ================= */
+const STEP = 1 / 120;        // seconds per physics step
+const G_SOAR = 700;          // gravity with wings open (world units per second squared)
+const G_DIVE = 2500;         // gravity while holding
+const DRAG = 0.00021;        // air resistance, grows with speed
+const RUB = 0.05;            // friction on the grass
+const SLOWEST = 260;         // a bird never goes slower than this along the ground
+const FASTEST = 1700;
+const CLEAN = 0.85;          // how closely a landing must match the slope (1 is exactly along it)
+const VOLLEY = { gain: .09, perCombo: .012, plus: 55 }; // speed bonus for a perfect volley
+const KEEP = 0.62;           // a clumsy landing still keeps this much of the speed
+const SPRING = { least: 110, most: 230, fill: .3 }; // the kick off an uphill after a dive: upward speed, and seconds of diving for a full one
+const BODY = 19;             // from the middle of the bird to its tummy
+const CHERRIES_PER_SECOND = 20; // this many cherries buy one more second of daylight
+const POWERS = {
+  sundrop:  { name: 'Sundrop', say: '6 more seconds of daylight', col: '#ffb52e' },
+  tailwind: { name: 'Tailwind', say: 'A rush of speed', col: '#38b6c9', secs: 2.6 },
+  thermal:  { name: 'Thermal', say: 'Up you go', col: '#f2683c' },
+  cushion:  { name: 'Cloud cushion', say: 'Clean landings, and weather can’t touch you', col: '#a98be0', secs: 9 },
+};
+// day: seconds from sunrise to sunset. rise: hill height range. steep: slope range at the middle of a hillside.
+const ROUTES = [
+  { id: 'barley', name: 'Barley Downs', note: 'Gentle hills', seed: 11, len: 40000, day: 62, rise: [120, 240], steep: [.5, .78], lands: [
+    { turf: '#a9bd45', soil: '#c98a2b', mark: '#f7cf6a', crop: 'wheat', tree: 'round' }, { turf: '#8dba58', soil: '#4f8a4a', mark: '#ee5b38', crop: 'poppy', tree: 'poplar' }, { turf: '#c6c04f', soil: '#a8643a', mark: '#ffd9a0', crop: 'furrow', tree: 'round' }] },
+  { id: 'violet', name: 'Violet Steps', note: 'Bigger hills', seed: 29, len: 48000, day: 66, rise: [130, 310], steep: [.55, .92], lands: [
+    { turf: '#8fb58a', soil: '#6d55a3', mark: '#c5a9ee', crop: 'lavender', tree: 'poplar' }, { turf: '#6fbf86', soil: '#2c7a62', mark: '#a4e0ac', crop: 'furrow', tree: 'round' }, { turf: '#f0a3b6', soil: '#b2517a', mark: '#ffd9e2', crop: 'poppy', tree: 'blossom' }] },
+  { id: 'copper', name: 'Copper Coast', note: 'Wild and uneven', seed: 47, len: 56000, day: 80, rise: [100, 390], steep: [.55, 1.08], lands: [
+    { turf: '#c58bb0', soil: '#7d4568', mark: '#f0b9d4', crop: 'lavender', tree: 'pine' }, { turf: '#f0a05a', soil: '#b14a2c', mark: '#ffc78f', crop: 'scale', tree: 'pine' }, { turf: '#63b8a8', soil: '#1f6273', mark: '#9fe0d6', crop: 'scale', tree: 'pine' }] },
+  // weather: the kinds of weather this route draws from, in a shuffled order. puddles: chance of one in each rainy dip.
+  { id: 'whistle', name: 'Whistling Ridge', note: 'Strong winds', seed: 61, len: 50000, day: 63, rise: [130, 300], steep: [.55, .92], weather: ['head', 'tail', 'head'], lands: [
+    { turf: '#e6d37a', soil: '#4d8783', mark: '#bfe3d2', crop: 'wheat', tree: 'poplar' }, { turf: '#cfd86a', soil: '#38718a', mark: '#a9dbe0', crop: 'furrow', tree: 'round' }, { turf: '#f0c070', soil: '#8a5468', mark: '#f3c9b8', crop: 'lavender', tree: 'poplar' }] },
+  { id: 'puddle', name: 'Puddle Fen', note: 'Rain and puddles', seed: 83, len: 50000, day: 64, rise: [130, 290], steep: [.55, .9], weather: ['rain', 'rain', 'tail', 'rain', 'head'], puddles: .8, lands: [
+    { turf: '#7fc08a', soil: '#2f6a6e', mark: '#8fd6c0', crop: 'furrow', tree: 'round' }, { turf: '#a7c96a', soil: '#3c6b4a', mark: '#d8e88a', crop: 'lavender', tree: 'poplar' }, { turf: '#8fb9d9', soil: '#3a5687', mark: '#a9cdf0', crop: 'scale', tree: 'pine' }] },
+  { id: 'thunder', name: 'Thunder Tops', note: 'Storms and wind', seed: 97, len: 54000, day: 66, rise: [120, 370], steep: [.55, 1.02], weather: ['storm', 'head', 'storm', 'head', 'rain'], puddles: .6, lands: [
+    { turf: '#9aa7c9', soil: '#4a4572', mark: '#b3a9de', crop: 'scale', tree: 'pine' }, { turf: '#d98a6a', soil: '#6e3348', mark: '#f0b39a', crop: 'furrow', tree: 'pine' }, { turf: '#7fb0a8', soil: '#2c3f5e', mark: '#93b7d6', crop: 'scale', tree: 'pine' }] },
+];
+// Weather. Each kind asks for a different answer from the one button.
+const WEATHER = {
+  head:  { name: 'Headwind', say: 'Hold to tuck in and cut through', col: '#5f7fc4', push: -760 },
+  tail:  { name: 'Wind behind you', say: 'Open your wings and ride it', col: '#38b6c9', push: 300 },
+  rain:  { name: 'Rain', say: 'A perfect volley shakes your wings dry', col: '#4f8fd0', wet: 1 },
+  storm: { name: 'Thunderstorm', say: 'Stay out of the dark clouds', col: '#8b6fd6', wet: 1 },
+};
+const TUCKED = .1;           // how much of the wind a tucked bird feels
+const SOAK = 5, DRY = 4;     // seconds to get fully wet in the rain, and to dry off after it
+const HEAVY = .75;           // extra weight of fully wet wings
+const SPLASH = 3.6;           // how hard a puddle drags on a diving bird
+const ZAP = .32;             // speed kept after flying into a thundercloud
+
+/* ================= helpers ================= */
+const TAU = Math.PI * 2, $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
+const rng = (n) => () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n >>> 15), n | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const clock = (s) => { s = Math.max(0, Math.ceil(s)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; };
+
+/* ================= saved data ================= */
+const KEY = 'sds-save';
+let save = { bird: 'pip', route: 'barley', mute: false, volleys: 0, best: {} };
+try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* storage is off: play without it */ }
+if (!save.best || typeof save.best !== 'object') save.best = {};
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* same */ } };
+
+/* ================= sound: all made here, no files ================= */
+let ac = null, out, wind, windTone, tune = 0, beat = 0;
+const SCALE = [0, 2, 4, 7, 9];
+const note = (n) => 220 * 2 ** ((SCALE[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)) / 12);
+function wake() {
+  if (!ac) {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    ac = new A(); out = ac.createGain(); out.gain.value = save.mute ? 0 : .55; out.connect(ac.destination);
+    const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; windTone = ac.createBiquadFilter(); windTone.type = 'bandpass'; windTone.Q.value = .7; wind = ac.createGain(); wind.gain.value = 0;
+    src.connect(windTone).connect(wind).connect(out); src.start(); wake.buf = buf;
+    const drops = ac.createBufferSource(), hiss = ac.createBiquadFilter(); drops.buffer = buf; drops.loop = true; drops.playbackRate.value = 1.3; hiss.type = 'highpass'; hiss.frequency.value = 2600; wake.rain = ac.createGain(); wake.rain.gain.value = 0; drops.connect(hiss).connect(wake.rain).connect(out); drops.start();
+  }
+  if (ac.state === 'suspended') ac.resume();
+}
+function pluck(f, vol = .16, long = .5, type = 'triangle', at = 0) {
+  if (!ac || save.mute) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + long); o.connect(g).connect(out); o.start(t); o.stop(t + long + .02);
+}
+function puff(f, vol, long, q = 1) {
+  if (!ac || save.mute) return; const t = ac.currentTime, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = wake.buf; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(60, f * .45), t + long); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + long); s.connect(b).connect(g).connect(out); s.start(t, Math.random()); s.stop(t + long);
+}
+const TUNE = [0, 4, 7, 9, 7, 4, 2, 6, 5, 9, 7, 4, 2, 4, 1, -1], BASS = [-5, -5, -3, -4];
+function music(dt) {
+  if (!ac) return; const busy = state === 'fly' && !paused;
+  wind.gain.setTargetAtTime(busy ? clamp(bird.speed / 1500, .02, 1) * .3 + Math.abs(mood.wind) * .22 : 0, ac.currentTime, .12); windTone.frequency.setTargetAtTime(260 + bird.speed * .9, ac.currentTime, .12);
+  wake.rain.gain.setTargetAtTime(busy ? mood.rain * .1 : 0, ac.currentTime, .3);
+  if (!busy) return; tune -= dt; if (tune > 0) return;
+  tune += .27 - Math.min(combo, 6) * .009; const i = beat++;
+  if (i % 8 === 0) pluck(note(BASS[(i / 8 | 0) % 4]) / 2, .13, 1.6, 'sine');
+  if (i % 4 !== 3 || combo > 1) pluck(note(TUNE[i % 16] + (i % 64 > 31 ? 1 : 0)), .045, .7, 'sine');
+  if (combo > 2 && i % 2) pluck(note(TUNE[(i + 3) % 16] + 5), .022, .3);
+}
+
+/* ================= the birds: one rig, six models ================= */
+// Everything is drawn facing right around the middle of the body. The wings are jointed (shoulder and wrist) and
+// worked out in three dimensions, then flattened, so a flap swings toward and away from you like a real wing.
+const leaf = (c, x0, y0, x1, y1, w, col) => {
+  const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w, ny = dx / l * w;
+  c.fillStyle = col; c.beginPath(); c.moveTo(x0, y0); c.bezierCurveTo(x0 + dx * .3 + nx, y0 + dy * .3 + ny, x0 + dx * .95 + nx, y0 + dy * .95 + ny, x1, y1); c.bezierCurveTo(x0 + dx * .95 - nx, y0 + dy * .95 - ny, x0 + dx * .3 - nx, y0 + dy * .3 - ny, x0, y0); c.fill();
+};
+const oval = (c, x, y, rx, ry, col, turn = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, turn, 0, TAU); c.fill(); };
+const shape = (c, col, d) => { c.fillStyle = col; c.fill(shape[d] || (shape[d] = new Path2D(d))); };
+const line = (c, col, w, ...p) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(p[0], p[1]); if (p.length === 6) c.quadraticCurveTo(p[2], p[3], p[4], p[5]); else if (p.length === 8) c.bezierCurveTo(...p.slice(2)); else c.lineTo(p[2], p[3]); c.stroke(); };
+function eye(c, x, y, r, p, dark = '#1c1a2b') {
+  if (p.sleep || p.blink) return line(c, dark, 2, x - r, y, x, y + r * .9, x + r, y);
+  if (p.joy) return line(c, dark, 2.2, x - r, y + r * .5, x, y - r * 1.5, x + r, y + r * .5);
+  oval(c, x, y, r, r * (1 - p.fold * .25), dark); oval(c, x + r * .32, y - r * .35, r * .34, r * .34, '#fff');
+  if (p.fold > .5) line(c, dark, 2, x - r * 1.3, y - r * 1.7, x + r * 1.2, y - r * .9);
+}
+function wing(c, near, w, p) {
+  const side = near ? 1 : -1, f = p.fold, L = 1 - f * .22;
+  const flat = (v) => [v[0] + v[2] * .12, v[1] + v[2] * .42];
+  const out = (a) => [0, -Math.sin(a), side * Math.cos(a)], add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  const dir = (o, sweep) => [-Math.sin(sweep), o[1] * Math.cos(sweep), o[2] * Math.cos(sweep)];
+  const o1 = out(p.up * (1 - f) + f * .1), o2 = out(p.tip * (1 - f) + f * .1);
+  const S = [w.x, w.y, side * 6], d1 = dir(o1, lerp(.05, 1.3, f)), W = add(S, d1, w.arm * L), hand = lerp(.12, 1.45, f);
+  const [cover, mid, tip] = near ? w.cols : w.far;
+  const n = w.quills;
+  for (let i = 0; i < n; i++) { // the long flight feathers at the wing tip
+    const k = i / (n - 1), a = add(W, dir(o2, hand), k * w.hand * L), b = add(a, dir(o2, lerp(1.42, hand + .28, k)), w.long * L * (.82 + .18 * Math.sin(k * 2.4)));
+    leaf(c, ...flat(a), ...flat(b), w.wide, tip);
+  }
+  for (let i = 0; i < 4; i++) { const a = add(S, d1, w.arm * L * i / 3.4), b = add(a, dir(o1, 1.42), w.short * L); leaf(c, ...flat(a), ...flat(b), w.wide * 1.25, mid); }
+  const s = flat(S), m = flat(W), t = flat(add(W, dir(o2, hand), w.hand * L * .8)); c.strokeStyle = cover; c.lineWidth = w.wide * 1.3; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(...s); c.lineTo(...m); c.lineTo(...t); c.stroke();
+}
+const BIRDS = {
+  pip: { name: 'Pip', kind: 'Robin', beat: 1.25,
+    wing: { x: 5, y: -3, arm: 13, hand: 9, long: 21, short: 17, wide: 5, quills: 5, cols: ['#8c6a48', '#74543a', '#533a2b'], far: ['#634830', '#573f2b', '#432f23'] },
+    back(c, p) { for (const i of [-1, 0, 1]) leaf(c, -15, -1, -38, -5 + i * 4 + p.sway, 4, i ? '#533a2b' : '#74543a'); line(c, '#4a3020', 2, -4, 14, -11, 20 - p.fold * 3, -17, 18 - p.fold * 4); },
+    body(c, p) {
+      oval(c, 0, 0, 22, 18, '#8c6a48'); oval(c, 9, -7, 14, 13, '#8c6a48'); shape(c, '#fff1dc', 'M-16 8Q-4 21 12 13Q4 4-16 8z'); shape(c, '#f2672c', 'M23-6Q25 12 9 15Q-2 13 0 3Q3-3 8-5Q9-14 17-14Q23-13 23-6z');
+      leaf(c, 6, -17, -3, -25 + p.sway * .4, 2.6, '#8c6a48'); leaf(c, 8, -18, 3, -27 + p.sway * .4, 2.4, '#74543a'); shape(c, '#3c2c28', 'M22-9L32-5L22-2z'); eye(c, 15, -8, 3.6, p); } },
+  biscuit: { name: 'Biscuit', kind: 'Puffin', beat: 1.5,
+    wing: { x: 4, y: -2, arm: 12, hand: 9, long: 18, short: 13, wide: 4.6, quills: 5, cols: ['#2b2c40', '#23243a', '#181929'], far: ['#1d1e30', '#191a2b', '#131421'] },
+    back(c, p) { for (const i of [-1, 1]) leaf(c, -16, 0, -30, i * 3 + p.sway * .6, 4, '#181929'); for (const i of [0, 5]) { line(c, '#f07a22', 2.6, -9, 12, -18, 13 + i * .5, -25, 11 + i + p.sway); shape(c, '#f07a22', i ? 'M-23 13L-34 13L-31 20z' : 'M-23 9L-34 7L-32 14z'); } },
+    body(c, p) {
+      oval(c, 0, 0, 22, 17, '#23243a'); shape(c, '#fffaf0', 'M20 4Q14 19-4 17Q-17 14-19 5Q-4 10 6 1Q14-3 20 4z'); oval(c, 11, -10, 13, 12.5, '#23243a'); oval(c, 14, -9, 9.5, 9, '#fffaf0');
+      shape(c, '#5b6c8f', 'M21-17Q26-17 28-13L28-3Q25 0 21-1z'); shape(c, '#ffd04a', 'M27-15L30-13L30-3L27-2z'); shape(c, '#f0552b', 'M29.500-14Q40-12 42-4Q36-2 29.500-2.500z'); line(c, '#8f2c1c', 1.4, 30, -7, 41, -4.5);
+      shape(c, '#f0552b', 'M13-15L17-9L10-8z'); eye(c, 14, -9.5, 2.9, p); } },
+  mabel: { name: 'Mabel', kind: 'Barn owl', beat: .8,
+    wing: { x: 3, y: -3, arm: 17, hand: 13, long: 23, short: 21, wide: 6.2, quills: 6, cols: ['#d99a4e', '#e9bd7c', '#f6e2bd'], far: ['#a8713a', '#b98c55', '#c9ae82'] },
+    back(c, p) { for (const i of [-1, 0, 1]) leaf(c, -13, 3, -30, 4 + i * 5 + p.sway * .7, 5.5, i ? '#c58543' : '#e9bd7c'); for (const i of [0, 4]) line(c, '#e0b98a', 2.6, -6, 14, -13, 19, -19 - i, 17 + p.sway * .5); },
+    body(c, p) {
+      oval(c, -1, 1, 20, 18, '#d99a4e'); shape(c, '#fff6e4', 'M18 4Q14 20-2 19Q-14 17-16 9Q-4 12 4 3z'); for (const [x, y] of [[-3, 13], [4, 11], [9, 15], [2, 16.5]]) oval(c, x, y, 1, 1.4, '#a8713a');
+      oval(c, 9, -8, 16, 15, '#c98640'); shape(c, '#fff6e4', 'M12-16Q16-22 22-18Q28-12 23-2Q18 6 13 7Q4 4 0-3Q-4-13 3-18Q9-21 12-16z'); eye(c, 6, -8.5, 4, p, '#2a1c2c'); eye(c, 18.5, -8.5, 3.6, p, '#2a1c2c'); shape(c, '#e79aa0', 'M11-6L15-6L13.500 3z'); } },
+  mango: { name: 'Mango', kind: 'Macaw', beat: 1,
+    wing: { x: 5, y: -3, arm: 15, hand: 11, long: 25, short: 18, wide: 5, quills: 6, cols: ['#e03a2e', '#ffc531', '#1f74c9'], far: ['#a62a26', '#c9942a', '#175696'] },
+    back(c, p) { const s = p.sway; leaf(c, -12, 0, -66, 2 + s * 2.2, 4, '#1f74c9'); leaf(c, -12, 1, -58, 6 + s * 1.9, 4, '#e03a2e'); leaf(c, -12, -1, -50, -2 + s * 1.6, 3.6, '#ffc531'); leaf(c, -10, 0, -38, 2 + s, 5, '#b52a25'); line(c, '#4d4a55', 2.6, -5, 12, -12, 17, -18, 15); },
+    body(c, p) {
+      oval(c, 0, 0, 22, 14.5, '#e03a2e', .08); oval(c, 13, -9, 12.5, 12, '#e03a2e'); shape(c, '#b52a25', 'M-18 5Q-4 18 13 11Q0 9-18 5z'); shape(c, '#fff4e6', 'M12-14Q21-16 24-10L22-2Q14 0 11-6z'); for (const y of [-5, -2.7]) line(c, '#e0897c', 1, 13, y, 19, y + .6);
+      shape(c, '#26222f', 'M22-6Q28-6 27-1Q24 3 20 0z'); shape(c, '#3a3444', 'M21-14Q34-15 33-2Q32 2 30 3Q30-4 22-5z'); eye(c, 16, -10, 3, p); } },
+  gus: { name: 'Gus', kind: 'Pelican', beat: .75,
+    wing: { x: 2, y: -4, arm: 18, hand: 14, long: 23, short: 18, wide: 5.6, quills: 6, cols: ['#fffdf5', '#efe6d6', '#33344a'], far: ['#cfc7bd', '#bdb5ad', '#26273a'] },
+    back(c, p) { for (const i of [-1, 0, 1]) leaf(c, -17, 0, -31, i * 4 + p.sway * .6, 4.5, '#efe6d6'); for (const i of [0, 4]) line(c, '#e88b3a', 2.8, -8, 13, -16, 16 + i * .5, -25, 14 + i + p.sway); },
+    body(c, p) {
+      const n = p.fold * 5, bag = 8 + p.flop * 5 - p.fold * 5;
+      oval(c, -2, 1, 23, 16.5, '#fffdf5'); line(c, '#fffdf5', 13, 10, 0, 22, 0, 14 + n, -14 + n); oval(c, 15 + n, -14 + n, 9.5, 9, '#fffdf5'); shape(c, '#e4dccd', 'M-22 6Q-6 21 14 11Q-2 13-22 6z');
+      for (const i of [0, 1, 2]) leaf(c, 9 + n, -20 + n, -1 + n - i * 2, -25 + n + i * 4 + p.sway * .5, 2.2, '#ffcf5a');
+      c.save(); c.translate(n, n); c.fillStyle = '#f3a03c'; c.beginPath(); c.moveTo(19, -11); c.bezierCurveTo(22, bag, 36, bag, 54, -5); c.lineTo(20, -13); c.fill(); shape(c, '#ffc65c', 'M19-17Q40-13 57-5Q55-2 52-4.500Q36-9 19-10z'); eye(c, 16, -15.5, 2.8, p); c.restore(); } },
+  florence: { name: 'Florence', kind: 'Flamingo', beat: .95,
+    wing: { x: 3, y: -4, arm: 16, hand: 12, long: 21, short: 17, wide: 5.2, quills: 6, cols: ['#ff8aa6', '#f7617f', '#2d2438'], far: ['#d4627f', '#c24a69', '#221b2c'] },
+    back(c, p) { for (const i of [0, 4]) { line(c, '#e8627e', 2.6, -10, 7 + i, -30, 9 + i + p.sway, -52, 5 + i + p.sway * 2.4); line(c, '#c24a69', 3.4, -52, 5 + i + p.sway * 2.4, -59, 6 + i + p.sway * 2.8); } for (const i of [-1, 0, 1]) leaf(c, -14, 0, -28, i * 4 + p.sway * .5, 4.5, i ? '#f7617f' : '#ff8aa6'); },
+    body(c, p) {
+      const f = p.fold, hx = lerp(33, 41, f), hy = lerp(-21, -5, f) + p.sway * .3;
+      oval(c, -1, 1, 20, 15, '#ff8aa6'); shape(c, '#f7617f', 'M-19 5Q-5 20 14 10Q-2 11-19 5z'); line(c, '#ff8aa6', 8, 12, 0, lerp(27, 22, f), lerp(6, 2, f), lerp(17, 30, f), lerp(-22, -6, f), hx, hy); c.save(); c.translate(hx, hy); oval(c, 1, 0, 8, 7, '#ff8aa6');
+      shape(c, '#fff0e6', 'M6-5Q14-5 16 2L9 5Q8 3 5 3z'); shape(c, '#2d2438', 'M13-2Q18 1 14 10Q10 8 10 3z'); eye(c, 2.5, -1.5, 2.6, p); c.restore(); } },
+};
+// p: up and tip (wing angles), fold (0 open to 1 tucked for a dive), sway (tail and legs), squash, flop, blink, joy, sleep
+function drawBird(c, id, p) {
+  const b = BIRDS[id]; c.save(); c.scale(1 + p.fold * .1 + p.squash * .2, 1 - p.fold * .1 - p.squash * .26);
+  wing(c, false, b.wing, p); b.back(c, p); b.body(c, p); wing(c, true, b.wing, p); c.restore();
+}
+const newPose = () => ({ up: .3, tip: .3, fold: 0, sway: 0, squash: 0, flop: 0, blink: false, joy: false, sleep: false, phase: 0, amp: 1, wait: 2 });
+// Moves a pose toward what the bird is doing. mode: flap, glide, dive, slide or sleep.
+function animate(p, mode, dt, beatRate, pull = 0) {
+  const dive = mode === 'dive', want = { flap: 1, glide: .16, dive: 0, slide: .12, sleep: 0 }[mode];
+  p.amp += (want - p.amp) * ease(7, dt); p.phase += dt * beatRate * (mode === 'flap' ? 17 : 7);
+  p.fold += ((dive ? 1 : mode === 'slide' ? .42 : mode === 'sleep' ? .94 : 0) - p.fold) * ease(dive ? 16 : 11, dt);
+  const rest = mode === 'slide' ? .75 : .3; p.up += (rest + p.amp * .95 * Math.sin(p.phase) - p.up) * ease(40, dt); p.tip += (rest - .1 + p.amp * 1.25 * Math.sin(p.phase - .95) - p.tip) * ease(40, dt);
+  p.sway += (clamp(pull, -7, 7) + Math.sin(p.phase * .5) * (dive ? .6 : 1.6) - p.sway) * ease(9, dt); p.flop += (clamp(pull * -.25, -1, 1.6) - p.flop) * ease(8, dt); p.squash *= 1 - ease(9, dt);
+  p.wait -= dt; if (p.wait < 0) p.wait = 2 + Math.random() * 3; p.blink = p.wait < .12; p.sleep = mode === 'sleep';
+}
+
+/* ================= the hills ================= */
+const START = -400; // the first hilltop is high, so the first dive is a fast one
+let route = ROUTES[0], pts = [], things = [], scenery = [], zones = [], puddles = [], storms = [], hillAt = 0;
+// The ground is a chain of crests and dips joined by smooth half-waves. Up is negative.
+function piece(x) { let i = hillAt; if (!pts[i] || x < pts[i].x) i = 0; while (i < pts.length - 2 && pts[i + 1].x <= x) i++; while (i > 0 && pts[i].x > x) i--; return (hillAt = i); }
+function ground(x) { const i = piece(x), a = pts[i], b = pts[i + 1], u = clamp((x - a.x) / (b.x - a.x), 0, 1); return a.y + (b.y - a.y) * (1 - Math.cos(Math.PI * u)) / 2; }
+function slope(x) { const i = piece(x), a = pts[i], b = pts[i + 1], u = clamp((x - a.x) / (b.x - a.x), 0, 1); return (b.y - a.y) * Math.PI / 2 / (b.x - a.x) * Math.sin(Math.PI * u); } // above 0 is downhill
+function buildRoute(r) {
+  route = r; hillAt = 0; const R = rng(r.seed), range = (a) => lerp(a[0], a[1], R()); pts = [{ x: -2600, y: -120 }, { x: -860, y: -60 }, { x: 0, y: START }]; let x = 0, y = START;
+  const go = (ny) => { x += Math.abs(ny - y) * Math.PI / 2 / range(r.steep); y = ny; pts.push({ x, y }); };
+  for (let i = 0; i < 3; i++) { go(-15); const h = 190 + R() * 40, m = .68 + R() * .08; x += h * Math.PI / 2 / m; y = -15 - h; pts.push({ x, y }); } // three even hills to find the rhythm on
+  while (x < r.len - 1400) { go(-R() * 45); let h = range(r.rise); if (R() < .16) h = r.rise[1] * 1.15; go(-60 - h); }
+  go(-30); r.end = x + 260; pts.push({ x: x + 700, y: -46 }, { x: x + 9000, y: -46 });
+  things = []; scenery = []; const kinds = Object.keys(POWERS); let next = 2600, bag = [];
+  for (let i = 2; i < pts.length - 4; i++) {
+    const a = pts[i], b = pts[i + 1], w = b.x - a.x, down = b.y > a.y;
+    if (down && R() < .5) for (let k = 0; k < 5; k++) { const q = a.x + w * (.45 + k * .13); things.push({ x: q, y: ground(q) - 30, kind: 'cherry' }); }      // a trail through the dip
+    if (!down && R() < .55) { const q = a.x + w * .62, s = slope(q), v = 640 + R() * 260, vx = v / Math.hypot(1, s), vy = vx * s; for (let k = 1; k < 7; k++) { const t = k * .13; things.push({ x: q + vx * t, y: ground(q) - 34 + vy * t + G_SOAR * t * t / 2, kind: 'cherry' }); } } // an arc off the crest
+    if (!down && b.x > next && b.x < r.len - 2500) { if (!bag.length) bag = kinds.slice().sort(() => R() - .5); things.push({ x: b.x + 60, y: b.y - 60 - R() * 110, kind: bag.pop() }); next = b.x + 2500 + R() * 1500; }
+  }
+  things = things.filter((t) => t.kind !== 'cherry' || t.y < ground(t.x) - 20).sort((a, b) => a.x - b.x);
+  for (let q = -1500; q < x + 2200; q += 90 + R() * 260) { if (Math.abs(q - r.end - 330) < 260 || Math.abs(q) < 90) continue; const land = r.lands[landAt(q)], k = R(); scenery.push({ x: q, size: .7 + R() * .7, kind: k < .035 ? 'mill' : k < .09 ? 'house' : land.tree, turn: R() * TAU }); }
+  buildWeather(r);
+}
+// Weather comes in stretches with calm gaps. It has its own random numbers, so it never changes the hills.
+function buildWeather(r) {
+  zones = []; puddles = []; storms = []; if (!r.weather) return; const R = rng(r.seed + 1000); let x = 3400, bag = [];
+  while (x < r.len - 4200) { if (!bag.length) bag = r.weather.slice(); const w = 2600 + R() * 1500; zones.push({ x0: x, x1: x + w, kind: bag.shift(), told: false }); x += w + 700 + R() * 900; }
+  for (let i = 2; i < pts.length - 4; i++) { const p = pts[i], z = zoneAt(p.x); if (!z || p.y < pts[i - 1].y || !WEATHER[z.kind].wet) continue; // the dips
+    if (R() < r.puddles) { const top = p.y - 20; let a = p.x, b = p.x; while (ground(a) > top) a -= 4; while (ground(b) > top) b += 4; puddles.push({ a, b, y: top }); }
+    if (z.kind === 'storm') { const low = Math.min(pts[i - 1].y, pts[i + 1].y), one = 130 + R() * 90; storms.push({ x: p.x - 60 + R() * 160, y: low - one, hit: false }); if (R() < .9) storms.push({ x: pts[i + 1].x - 40 + R() * 160, y: low - one - 230 - R() * 160, hit: false }); } } // a low cloud over the dip, and often a high one over the next crest
+  storms.sort((a, b) => a.x - b.x);
+}
+const zoneAt = (x) => zones.find((z) => x >= z.x0 && x < z.x1), puddleAt = (x) => puddles.find((q) => x >= q.a && x <= q.b);
+const inCloud = (c, x, y) => ((x - c.x) / 125) ** 2 + ((y - c.y) / 62) ** 2 < 1;
+const landAt = (x) => clamp(Math.floor(x / route.len * 3), 0, 2);
+
+/* ================= the flight ================= */
+let state = 'menu', paused = false, day = 0, sunGlide = 0, left = 0, holding = false, combo = 0, bestCombo = 0, volleys = 0, cherries = 0, tail = 0, cushion = 0, after = 0, longest = 0, startHints = false, sparks = [], words = [], streak = [], shake = 0, wonBest = false, hits = 0, flash = 0;
+let bird = {};
+const freshBird = () => ({ x: 0, y: START, vx: 430, vy: -90, speed: 430, charge: 0, wet: 0, stun: 0, turn: 0, nx: 0, ny: -1, air: .2, down: false, dive: false, ready: false, dived: false, took: 0, pose: newPose() });
+const reset = () => { buildRoute(ROUTES.find((r) => r.id === save.route) || ROUTES[0]); bird = freshBird(); day = 0; sunGlide = 0; combo = bestCombo = volleys = cherries = tail = cushion = after = longest = shake = hits = flash = 0; sparks = []; words = []; streak = []; holding = false; cam.set = false; };
+const say = (text, sub, col = '#fff3d9') => { words = [{ text, sub, col, t: 0 }]; };
+const spray = (x, y, n, col, push = 150, kind = 'dot') => { if (calm.matches) n = Math.ceil(n / 3); for (let i = 0; i < n && sparks.length < 160; i++) { const a = Math.random() * TAU, v = push * (.3 + Math.random()); sparks.push({ x, y, vx: Math.cos(a) * v + bird.vx * .35, vy: Math.sin(a) * v - push * .5, t: 0, life: .4 + Math.random() * .5, col, kind, r: 2.5 + Math.random() * 4 }); } };
+
+// The computer pilot: flies behind the menu, and plays the test flights
+function pilot(blind = false) { // blind: ignores the weather
+  const b = bird, z = blind ? null : zoneAt(b.x), dive = () => { let { x, y, vx, vy } = b; for (let i = 0; i < 90; i++) { vy += G_DIVE / 60; x += vx / 60; y += vy / 60; if (y >= ground(x)) return { x, s: slope(x), fit: (vx + vy * slope(x)) / Math.hypot(vx, vy) / Math.hypot(1, slope(x)) }; } return null; };
+  if (b.air < .05) return slope(b.x) > .06 && (blind || !puddles.some((q) => q.b > b.x && q.a < b.x + b.vx * .16 + 20));
+  const d = dive(); if (!d) return false; if (d.s > .15 && d.fit > CLEAN && (blind || !puddleAt(d.x))) return true; if (blind) return false;
+  for (const c of storms) if (!c.hit && c.x > b.x - 100 && c.x < b.x + 1500) { let { x, y, vx, vy } = b; for (let i = 0; i < 70 && y < ground(x); i++) { vy += G_SOAR * (1 + HEAVY * b.wet) / 60; x += vx / 60; y += vy / 60; if (inCloud(c, x, y - BODY)) return b.y > c.y - 60 || d.s > 0; } }
+  return !!z && z.kind === 'head' && d.s > .02 && !puddleAt(d.x);
+}
+function hurt(text, sub) { hits++; combo = 0; bird.ready = false; if (state === 'fly') say(text, sub, '#a9c8ff'); }
+function weather(dt) {
+  const b = bird, z = zoneAt(b.x), w = z && WEATHER[z.kind], safe = cushion > 0;
+  if (z && !z.told && state === 'fly') { const known = zones.some((q) => q.told && q.kind === z.kind); z.told = true; if (!known) say(w.name, w.say, w.col); }
+  if (w && w.push && !(safe && w.push < 0)) { const open = b.air > .05 ? clamp((ground(b.x) - b.y) / 170, .3, 1) : .2, f = w.push * open * (b.dive ? TUCKED : 1); if (f > 0 ? b.vx < 1250 : b.vx > 240) b.vx += f * dt; } // hills give shelter near the ground
+  b.wet = clamp(b.wet + (w && w.wet && !safe ? dt / SOAK : -dt / DRY), 0, 1);
+  const q = b.air < .05 && puddleAt(b.x); if (q) { if (!calm.matches && Math.random() < .35) spray(b.x, q.y, 1, '#bfe4ff', 170); if (b.dive && !safe) { const k = b.speed > 320 ? 1 - SPLASH * dt : 1; b.vx *= k; b.vy *= k; if (!q.hit) { q.hit = true; hurt('Splash', 'Let go before the puddle'); spray(b.x, q.y, 22, '#bfe4ff', 330); if (state === 'fly') puff(500, .5, .45, .5); } } else if (!q.hit && !q.skim) { q.skim = true; if (state === 'fly') puff(1800, .12, .3, .6); } }
+  for (const c of storms) if (!c.hit && Math.abs(c.x - b.x) < 140 && inCloud(c, b.x, b.y - BODY)) { c.hit = true; if (safe) { cushion = 0; if (state === 'fly') say('Saved', 'The cushion took the shock', '#a98be0'); continue; } b.vx *= ZAP; b.vy *= ZAP; b.stun = .7; tail = 0; hurt('Zapped', 'Dive sooner to pass under the clouds'); spray(b.x, b.y - BODY, 18, '#fff2a0', 320, 'star'); flash = calm.matches ? 0 : .5; if (!calm.matches) shake = 9; if (state === 'fly') { puff(140, .9, .9, .5); pluck(90, .2, .3, 'sawtooth'); } }
+  if (b.stun > 0) b.stun -= dt;
+}
+function grab(t) {
+  t.got = true;
+  if (t.kind === 'cherry') { cherries++; day -= 1 / CHERRIES_PER_SECOND; spray(t.x, t.y, 4, '#d8432b', 90); if (state === 'fly') pluck(note(8 + cherries % 5), .07, .25); return; }
+  const p = POWERS[t.kind]; spray(t.x, t.y, 18, p.col, 260); if (state !== 'fly') return;
+  say(p.name, p.say, p.col); [0, 1, 2, 4].forEach((n, i) => pluck(note(5 + n), .12, .5, 'triangle', i * .06));
+  if (t.kind === 'sundrop') day -= 6;
+  if (t.kind === 'tailwind') tail = p.secs;
+  if (t.kind === 'cushion') cushion = p.secs;
+  if (t.kind === 'thermal') { bird.vy = Math.min(bird.vy, 0) - 620; bird.vx += 90; bird.air = .1; bird.y -= 4; bird.ready = false; }
+}
+function volley() {
+  const b = bird; if (b.wet > .25) spray(b.x, b.y - BODY, 16, '#bfe4ff', 300); const wasWet = b.wet > .25; b.wet = 0; combo++; volleys++; bestCombo = Math.max(bestCombo, combo); b.ready = false;
+  const v = Math.hypot(b.vx, b.vy), k = 1 + VOLLEY.gain + Math.min(combo, 6) * VOLLEY.perCombo + VOLLEY.plus / v; b.vx *= k; b.vy *= k;
+  b.pose.joy = true; b.cheer = .7; spray(b.x, b.y, 14, '#ffd766', 240, 'star'); if (state !== 'fly') return;
+  if (save.volleys < 999) save.volleys++;
+  say('Perfect volley', wasWet ? 'Wings shaken dry' : combo > 1 ? `${combo} in a row` : 'Speed bonus', '#ffd766'); [0, 2, 4].forEach((n, i) => pluck(note(4 + Math.min(combo, 8) + n), .13, .6, 'triangle', i * .05)); puff(900, .18, .35);
+}
+function step(dt = STEP) {
+  const b = bird, flying = state === 'fly' || state === 'menu';
+  if (state === 'home') return roost(dt);
+  if (state === 'fly') { day += dt; if (day < 0) day = 0; if (day >= route.day) { nightfall(); } }
+  b.dive = flying && (state === 'menu' ? pilot() : holding) && b.stun <= 0; if (flying) weather(dt);
+  if (b.dive) { b.dived = true; if (b.air || slope(b.x) > .08) b.charge = Math.min(1, b.charge + dt / SPRING.fill); }
+  b.vy += (b.dive ? G_DIVE : G_SOAR * (1 + HEAVY * b.wet)) * dt;
+  let v = Math.hypot(b.vx, b.vy), k = 1 - DRAG * v * dt * (b.dive ? .7 : 1);
+  if (tail > 0) { tail -= dt; if (v < 1150) k += 1.1 * dt; } if (cushion > 0) cushion -= dt; if (b.cheer > 0) { b.cheer -= dt; if (b.cheer <= 0) b.pose.joy = false; }
+  if (state === 'night') k -= (b.air ? .5 : 2.4) * dt;
+  if (v * k > FASTEST) k = FASTEST / v; b.vx *= k; b.vy *= k; if (flying && b.vx < 110) b.vx = 110;
+  b.x += b.vx * dt; b.y += b.vy * dt;
+  const g = ground(b.x);
+  if (b.y >= g) {
+    const s = slope(b.x), n = Math.hypot(1, s), tx = 1 / n, ty = s / n; v = Math.hypot(b.vx, b.vy); let along = b.vx * tx + b.vy * ty; const fit = v ? along / v : 1;
+    if (b.air > .14) { // a real landing, not a skip
+      const good = s > .1 && (fit > CLEAN || cushion > 0) && b.dived; along = Math.max(along, v * (cushion > 0 ? .97 : KEEP));
+      b.ready = good; if (!good) { if (s < .02 && fit < .8) { b.pose.squash = 1; if (state === 'fly') puff(180, .4, .2); if (!calm.matches) shake = Math.min(7, v / 130); } combo = 0; } else if (state === 'fly') puff(1300, .14, .3, .6);
+      spray(b.x, g, good ? 5 : 11, route.lands[landAt(b.x)].turf, good ? 130 : 210); longest = Math.max(longest, b.x - b.took); b.dived = b.dive;
+    }
+    along *= 1 - RUB * dt; if (flying && along < SLOWEST) along = Math.max(along, 60) + 700 * dt; if (state === 'night' && along < 25) along = 0;
+    b.vx = tx * along; b.vy = ty * along; b.y = g; b.air = 0; b.nx = lerp(b.nx, ty, .2); b.ny = lerp(b.ny, -tx, .2);
+    if (s < -.02 && b.air === 0 && Math.abs(slope(b.x + 6)) < .02) { b.ready = false; combo = 0; b.charge = 0; } // rolled over a crest without taking off
+    // Letting go after a dive springs the bird off the next uphill, at its steepest part or as soon after as you let go
+    if (flying && !b.dive && b.charge > 0 && s < -.14 && slope(b.x + 5) >= s) { b.took = b.x; b.lift = s; b.vy -= lerp(SPRING.least, SPRING.most, b.charge) * (1 - b.wet * .3) * clamp(along / 420, .5, 1); b.charge = 0; b.y -= 1; b.air = dt; if (state === 'fly') puff(700, .12, .22); }
+  } else {
+    if (b.air === 0) { b.took = b.x; b.lift = slope(b.x); }
+    const was = b.air; b.air += dt; if (b.ready && was < .05 && b.air >= .05 && b.lift < -.12) volley(); if (b.air > .14 && was <= .14) b.dived = b.dive;
+    b.nx += (0 - b.nx) * .05; b.ny += (-1 - b.ny) * .05;
+  }
+  b.speed = Math.hypot(b.vx, b.vy); const want = b.speed > 20 ? Math.atan2(b.vy, b.vx) : Math.atan(slope(b.x)); b.turn += (clamp(want, -1.05, 1.2) - b.turn) * ease(b.air ? 10 : 22, dt);
+  for (const t of things) { if (t.x > b.x + 90) break; if (t.got || t.x < b.x - 90) continue; const r = t.kind === 'cherry' ? 48 : 66; if (Math.hypot(t.x - b.x, t.y - (b.y - BODY)) < r) grab(t); }
+  if (b.x >= route.end && flying) { if (state === 'menu') return reset(); left = route.day - day; state = 'home'; after = cushion = tail = 0; b.from = { x: b.x, y: b.y, vx: b.vx, vy: b.vy }; $('bPause').hidden = true; if (left > 0) [0, 2, 4, 5, 7, 9].forEach((n, i) => pluck(note(5 + n), .13, .9, 'triangle', i * .1)); }
+  if (state === 'night') { after += dt; if (after > 3.4) finish(false); }
+}
+const NEST = { x: 330, y: -236 }; // from the end of the route
+function roost(dt) { // the last glide into the nest
+  const b = bird, f = b.from, T = 1.7, x1 = route.end + NEST.x, y1 = -46 + NEST.y; after += dt; const u = clamp(after / T, 0, 1), q = 1 - u, ox = b.x, oy = b.y;
+  const ax = f.x + Math.min(f.vx * .3, 220), ay = f.y + clamp(f.vy * .3, -160, 60), bx = x1 - 170, by = y1 - 120, e = u * (2 - u), w = 1 - e;
+  b.x = w * w * w * f.x + 3 * w * w * e * ax + 3 * w * e * e * bx + e * e * e * x1; b.y = w * w * w * f.y + 3 * w * w * e * ay + 3 * w * e * e * by + e * e * e * y1;
+  b.y = Math.min(b.y, u < .9 ? ground(b.x) - 8 : b.y); b.dive = false; b.speed = 200; b.air = u < 1 ? 1 : 0; b.nx = 0; b.ny = -1; b.pose.joy = true;
+  b.turn += ((u < .8 ? clamp(Math.atan2(b.y - oy, b.x - ox), -.6, .6) : 0) - b.turn) * ease(8, dt); if (q === 0 && !b.nested) { b.nested = true; spray(b.x, b.y - 30, 30, '#ffd766', 260, 'star'); } if (after > 2.9) finish(true);
+}
+function nightfall() { state = 'night'; after = 0; holding = false; bird.pose.joy = false; combo = 0; $('bPause').hidden = true; [4, 2, 1, -1].forEach((n, i) => pluck(note(n), .13, 1.2, 'sine', i * .22)); }
+const sunsFor = (secs) => secs / route.day > .28 ? 3 : secs / route.day > .13 ? 2 : 1;
+const sunIcon = (on) => `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${on ? '#d8432b' : '#d8c39a'}" stroke-width="4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M20 3v3" transform="rotate(${a} 20 20)"/>`).join('')}</g><circle cx="20" cy="20" r="10" fill="${on ? '#ffb52e' : '#ead6ac'}"/></svg>`;
+function finish(won) {
+  state = 'done'; const old = save.best[route.id]; wonBest = won && (!old || left > old.left); if (wonBest) save.best[route.id] = { left: Math.round(left * 10) / 10, suns: sunsFor(left) }; keep(); menuText();
+  const who = BIRDS[save.bird].name, n = sunsFor(left), nx = ROUTES[ROUTES.indexOf(route) + 1], row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`, far = Math.min(99, Math.floor(bird.x / route.end * 100));
+  $('card').innerHTML = (won ? `<h2>Home before dark</h2><div class="suns" role="img" aria-label="${n} of 3 suns">${[1, 2, 3].map((i) => sunIcon(i <= n)).join('')}</div><p>${who} reached the nest with ${clock(left)} of daylight left.${wonBest && old ? ' Your best yet on this route.' : ''}</p>` : `<h2>The sun has set</h2><p>${who} got ${far}% of the way across ${route.name} and has settled down for the night. ${route.weather ? 'Watch the coloured stretches on the day ticket to see what weather is coming.' : 'Dive on the downhills and let go on the uphills to go faster.'}</p>`)
+    + `<table>${row('Perfect volleys', volleys)}${row('Most in a row', bestCombo)}${row('Longest flight', Math.round(longest / 20) + ' m')}${row('Cherries', cherries)}${route.weather ? row('Splashes and zaps', hits) : ''}</table><div class="acts">${won && nx ? `<button class="go" id="cNext">Next route</button><button class="plain" id="cAgain">Fly again</button>` : `<button class="go" id="cAgain">Fly again</button>`}<button class="plain" id="cMenu">Birds and routes</button></div>`;
+  $('over').hidden = false; $('cAgain').onclick = begin; $('cMenu').onclick = toMenu; if (won && nx) $('cNext').onclick = () => { save.route = nx.id; begin(); }; $('card').querySelector('.go').focus({ preventScroll: true });
+}
+function begin() { wake(); keep(); menuText(); reset(); state = 'fly'; paused = false; startHints = save.volleys < 8; tune = 0; beat = 0; $('menu').hidden = $('over').hidden = true; $('bPause').hidden = false; document.activeElement?.blur(); say(route.name, 'Sunrise'); }
+function toMenu() { paused = false; state = 'menu'; reset(); $('over').hidden = true; $('bPause').hidden = true; $('menu').hidden = false; menuText(); $('bGo').focus({ preventScroll: true }); }
+function pause() {
+  if (state !== 'fly' || paused) return; paused = true; holding = false; $('bPause').hidden = true;
+  $('card').innerHTML = `<h2>Paused</h2><p>${clock(route.day - day)} of daylight left.</p><p>Hold the screen, the mouse button or the space bar to dive. Let go to soar.</p><div class="acts" style="margin-top:18px"><button class="go" id="cOn">Carry on</button><button class="plain" id="cAgain">Start over</button><button class="plain" id="cMenu">Birds and routes</button></div>`;
+  $('over').hidden = false; $('cOn').onclick = resume; $('cAgain').onclick = begin; $('cMenu').onclick = toMenu; $('cOn').focus({ preventScroll: true });
+}
+function resume() { if (!paused) return; paused = false; $('over').hidden = true; $('bPause').hidden = false; document.activeElement?.blur(); wake(); }
+
+/* ================= drawing the world ================= */
+const cv = $('sky'), g = cv.getContext('2d'); let W = 0, H = 0, D = 1;
+const cam = { x: 0, y: 0, z: 1, set: false };
+function resize() { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); cam.set = false; }
+const SKY = [ // when, top, middle, horizon, light on the land, how strong
+  [0, '#4b4f94', '#f08d86', '#ffd694', '#c65a7a', .3], [.13, '#5aa5cf', '#a8d8dc', '#ffeec2', '#ffe2a8', .12], [.45, '#3b9bd1', '#86cdea', '#dff2ea', '#ffffff', .03], [.7, '#5597c4', '#c9d6bd', '#ffdf9c', '#ffc861', .14], [.88, '#54488f', '#ec6f73', '#ffb35c', '#d8463f', .32], [1, '#1c1f4f', '#54407f', '#dd6f60', '#1f2358', .56], [1.1, '#0f1236', '#23285c', '#4a4478', '#12153c', .74],
+].map((k) => [k[0], ...k.slice(1, 5).map(rgb), k[5]]);
+function skyAt(t) { let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] < t) i++; const a = SKY[i], b = SKY[i + 1], u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1); return { top: mix(a[1], b[1], u), mid: mix(a[2], b[2], u), low: mix(a[3], b[3], u), light: mix(a[4], b[4], u), k: lerp(a[5], b[5], u) }; }
+const STARS = Array.from({ length: 70 }, ((R) => () => [R(), R() * .7, .6 + R() * 1.4])(rng(5))), CLOUDS = Array.from({ length: 7 }, ((R) => (_, i) => ({ x: i / 7 + R() * .1, y: .1 + R() * .36, s: .6 + R() * .8, d: .04 + R() * .05 }))(rng(8)));
+const mood = { wind: 0, rain: 0, storm: 0 }; // eased, so weather rolls in and out
+function moods(dt) { const z = state === 'done' || state === 'home' || state === 'night' ? null : zoneAt(bird.x + 250), w = z && WEATHER[z.kind], k = ease(2.2, dt); mood.wind += ((w && w.push ? Math.sign(w.push) : 0) - mood.wind) * k; mood.rain += ((w && w.wet ? 1 : 0) - mood.rain) * k; mood.storm += ((z && z.kind === 'storm' ? 1 : 0) - mood.storm) * k; }
+function dull(s) { const k = mood.rain * .42 + mood.storm * .22, grey = mix([104, 122, 150], [62, 56, 100], mood.storm); s.top = mix(s.top, grey, k * 1.15); s.mid = mix(s.mid, mix(grey, [200, 205, 215], .25), k); s.low = mix(s.low, mix(grey, [220, 215, 215], .45), k); s.light = mix(s.light, grey, k); s.k = Math.max(s.k, k * .5); return s; }
+function air(now, dt) { // wind streaks, leaves and rain, drawn over the view
+  g.lineCap = 'round'; const slow = calm.matches ? .35 : 1, a = Math.abs(mood.wind), way = Math.sign(mood.wind) || 1;
+  if (a > .05) { g.strokeStyle = way > 0 ? '#e8fbff' : '#fff6e0'; g.lineWidth = 3; const n = W < 620 ? 8 : 15; for (let i = 0; i < n; i++) { const span = W + 420, v = (way > 0 ? 520 : 950) + i * 47 % 260, raw = (i * 397 + way * now * v * slow) % span, x = (raw + span) % span - 210, y = H * (.14 + (i * .618 % 1) * .56) + Math.sin(now * 2 + i) * 8, l = 90 + i * 31 % 90; g.globalAlpha = a * (.35 + (i % 3) * .15); g.beginPath(); g.moveTo(x - way * l, y); g.quadraticCurveTo(x - way * l * .4, y - 9, x, y); if (i % 3 === 0) g.arc(x, y - 11, 11, Math.PI / 2, way > 0 ? -Math.PI * .8 : Math.PI * 1.8, way > 0); g.stroke(); if (i % 2) { const q = Math.sin(now * 5 + i); leaf(g, x + way * 40, y + 26 + q * 14, x + way * 40 + 13, y + 20 + q * 22, 4, '#e08a3a'); } } g.globalAlpha = 1; }
+  if (mood.rain > .03) { const n = Math.round((W < 620 ? 60 : 120) * (calm.matches ? .5 : 1)), lean = 14 + bird.speed * .016; g.strokeStyle = 'rgba(214,234,255,.55)'; g.globalAlpha = mood.rain; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < n; i++) { const sy = H + 80, y = (i * 211.7 + now * (900 + i % 7 * 60) * slow) % sy - 40, sx = W + 120, x = (((i * 137.3 - now * (240 + bird.speed * .35) * slow) % sx) + sx) % sx - 40; g.moveTo(x + lean, y - 26); g.lineTo(x, y); } g.stroke(); g.globalAlpha = 1; }
+  if (mood.storm > .5 && !calm.matches && now % 5.3 < .22) { g.fillStyle = `rgba(232,226,255,${.16 * (1 - now % 5.3 / .22)})`; g.fillRect(0, 0, W, H); }
+  if (flash > 0) { flash -= dt; g.fillStyle = `rgba(255,248,214,${clamp(flash, 0, .5) * .8})`; g.fillRect(0, 0, W, H); }
+}
+function bolt(c, x, y, k, col) { c.fillStyle = col; c.beginPath(); for (const [a, b] of [[3, -16], [-9, 3], [-1, 3], [-4, 17], [9, -3], [1, -3]]) c.lineTo(x + a * k, y + b * k); c.fill(); }
+function clouds(now) { for (const c of storms) { if (c.x < cam.x - 200 || c.x > cam.x + W / cam.z + 200) continue; g.save(); g.translate(c.x, c.y + (calm.matches ? 0 : Math.sin(now * 1.6 + c.x) * 5)); const live = !c.hit; g.globalAlpha = live ? 1 : .45; g.fillStyle = '#8f86bd'; g.beginPath(); g.arc(-62, 2, 40, 0, TAU); g.arc(-12, -24, 54, 0, TAU); g.arc(54, -4, 44, 0, TAU); g.fill(); g.fillStyle = '#3a345f'; g.beginPath(); g.arc(-66, 14, 38, 0, TAU); g.arc(-10, -6, 50, 0, TAU); g.arc(56, 10, 42, 0, TAU); g.roundRect(-98, 14, 196, 40, 20); g.fill(); if (live) { const lit = calm.matches || (now * 1.7 + c.x) % 1 < .55 ? '#ffe45c' : '#c9a93a'; bolt(g, -34, 58, 1.7, lit); bolt(g, 34, 62, 1.9, lit); } g.restore(); } }
+function edge() { // a warning at the edge of the view, level with the next thundercloud
+  const c = storms.find((q) => !q.hit && q.x > cam.x + W / cam.z - 40), far = c && c.x - bird.x; if (!c || far > 2600) return; const x = W - 32, y = clamp((c.y - cam.y) * cam.z, 130, H * .8), k = 1.15 - far / 2600 * .4; oval(g, x, y, 25 * k, 25 * k, '#3a345f'); g.strokeStyle = '#ffe45c'; g.lineWidth = 3; g.stroke(); bolt(g, x, y, k, '#ffe45c');
+}
+function pools(s) { for (const q of puddles) { if (q.b < cam.x - 40 || q.a > cam.x + W / cam.z + 40) continue; g.beginPath(); g.moveTo(q.a, q.y); g.lineTo(q.b, q.y); for (let x = q.b; x > q.a; x -= 8) g.lineTo(x, ground(x) + 5); g.closePath(); g.fillStyle = css(lit('#4aa3e0', s, -.1), .92); g.fill(); g.lineWidth = 4; g.strokeStyle = '#d8f1ff'; g.beginPath(); g.moveTo(q.a + 4, q.y); g.lineTo(q.b - 4, q.y); g.stroke(); } }
+function aim(dt) {
+  const b = bird, tall = H > W, base = tall ? W / 860 : Math.min(W / 1300, H / 560), floor = tall ? .76 : .86, menu = state === 'menu' || !$('menu').hidden, fl = menu ? (tall ? .46 : .56) : floor, fx = menu ? (W > 900 ? .7 : .5) : tall ? .24 : .29;
+  const alt = 90 - b.y, z = clamp(Math.min(base * (1 - .2 * clamp((b.speed - 500) / 900, 0, 1)), (H * fl - (menu ? 60 : 120)) / alt), base * .3, base), first = !cam.set; cam.set = true;
+  cam.z = first ? z : lerp(cam.z, z, ease(z < cam.z ? 5 : 1.6, dt)); cam.f = first ? fl : lerp(cam.f, fl, ease(3, dt)); cam.fx = first ? fx : lerp(cam.fx, fx, ease(3, dt));
+  cam.x = b.x - W * cam.fx / cam.z; const y = Math.min(20 - H * cam.f / cam.z, b.y - 130 / cam.z); cam.y = first ? y : lerp(cam.y, y, ease(14, dt));
+}
+const lit = (hex, s, more = 0) => mix(typeof hex === 'string' ? rgb(hex) : hex, s.light, clamp(s.k + more, 0, 1));
+function far(s, layer) { // two rows of distant hills
+  const drift = layer ? .16 : .07, h = layer ? .15 : .24, y0 = H * cam.f - (layer ? 0 : H * .03) - 30 * cam.z; g.fillStyle = css(mix(lit(layer ? '#5c9a94' : '#86b4bd', s), s.low, layer ? .34 : .6)); g.beginPath(); g.moveTo(0, H);
+  for (let x = 0; x <= W + 12; x += 12) { const q = (x + cam.x * drift) / Math.max(420, Math.min(W, 1000)) * 6 + layer * 9; g.lineTo(x, y0 - H * h * (.55 + .27 * Math.sin(q) + .18 * Math.sin(q * 2.3 + 1) + .06 * Math.sin(q * 5.1))); } g.lineTo(W, H); g.fill();
+}
+function sky(s, t, now) {
+  const a = g.createLinearGradient(0, 0, 0, H * cam.f); a.addColorStop(0, css(s.top)); a.addColorStop(.62, css(s.mid)); a.addColorStop(1, css(s.low)); g.fillStyle = a; g.fillRect(0, 0, W, H);
+  const dark = clamp((t - .9) / .12, 0, 1) + clamp(.05 - t, 0, .05) * 8; if (dark > 0) { g.fillStyle = css([255, 246, 220], Math.min(1, dark)); for (const [x, y, r] of STARS) { g.beginPath(); g.arc(x * W, y * H, r * (.8 + .3 * Math.sin(now * 2 + x * 40)), 0, TAU); g.fill(); } }
+  // The sun is the clock: it climbs on the left, and sinks on the right as time runs out
+  const u = clamp(t, 0, 1.08), r = clamp(Math.min(W, H) * .085, 30, 72), hz = H * cam.f - H * .1, sx = W * (.12 + .74 * u), sy = hz - Math.sin(Math.PI * u) * (hz - Math.max(130, H * .2)) + r * .5, warm = mix([255, 226, 120], [255, 96, 58], clamp(Math.abs(u - .5) * 2.4 - .5, 0, 1));
+  const glow = g.createRadialGradient(sx, sy, r, sx, sy, r * 5); glow.addColorStop(0, css(warm, .55)); glow.addColorStop(1, css(warm, 0)); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  g.fillStyle = css(warm); g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.fill(); g.save(); g.translate(sx, sy); g.rotate(calm.matches ? 0 : now * .08); g.strokeStyle = css(warm); g.lineWidth = r * .11; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < 16; i++) { const q = i / 16 * TAU, l = i % 2 ? 1.36 : 1.52; g.moveTo(Math.cos(q) * r * 1.2, Math.sin(q) * r * 1.2); g.lineTo(Math.cos(q) * r * l, Math.sin(q) * r * l); } g.stroke(); g.restore();
+  const cl = css(mix([255, 255, 250], s.mid, .25 + s.k), .85); for (const c of CLOUDS) { const span = W + 320, x = ((c.x * span - cam.x * c.d - now * 4 * c.s) % span + span) % span - 160, y = c.y * H * cam.f + H * .06, k = c.s * clamp(W / 900, .6, 1.1); g.fillStyle = cl; g.beginPath(); g.roundRect(x - 70 * k, y, 140 * k, 26 * k, 13 * k); g.arc(x - 20 * k, y + 4 * k, 26 * k, 0, TAU); g.arc(x + 20 * k, y + 6 * k, 19 * k, 0, TAU); g.fill(); }
+}
+function plant(o, s, now, x0, x1) {
+  if (o.x < x0 - 120 || o.x > x1 + 120) return; const y = ground(o.x) + 8, k = o.size; g.save(); g.translate(o.x, y); g.scale(k, k); if (o.kind !== 'house' && o.kind !== 'mill') g.transform(1, 0, -mood.wind * (.2 + (calm.matches ? 0 : .05 * Math.sin(now * 7 + o.x))), 1, 0, 0); const ink = (h, m) => css(lit(h, s, m));
+  if (o.kind === 'round' || o.kind === 'blossom') { const b = o.kind === 'blossom'; line(g, ink('#6b4632'), 7, 0, 0, 0, -46); oval(g, 0, -66, 32, 34, ink(b ? '#f7a8bd' : '#3f8a55')); oval(g, -9, -74, 19, 19, ink(b ? '#ffd3dd' : '#67ad62')); }
+  if (o.kind === 'poplar') { line(g, ink('#6b4632'), 6, 0, 0, 0, -20); shape(g, ink('#2f7a5c'), 'M0-124Q26-62 14-24Q0-12-14-24Q-26-62 0-124z'); shape(g, ink('#57a06d'), 'M0-124Q4-70-2-20Q-10-18-14-24Q-26-62 0-124z'); }
+  if (o.kind === 'pine') { line(g, ink('#5a3b34'), 6, 0, 0, 0, -26); shape(g, ink('#23606a'), 'M0-112L20-70L11-70L28-38L14-38L32-10L-32-10L-14-38L-28-38L-11-70L-20-70z'); shape(g, ink('#3b8c86'), 'M0-112L0-10L-32-10L-14-38L-28-38L-11-70L-20-70z'); }
+  if (o.kind === 'house' || o.kind === 'mill') {
+    const lamp = clamp((s.t - .72) * 6, 0, 1), pane = css(mix(rgb('#7b5a4e'), [255, 214, 110], lamp));
+    if (o.kind === 'house') { g.fillStyle = ink('#fff0d2'); g.fillRect(-30, -40, 60, 50); shape(g, ink('#cf4b32'), 'M-40-38L-22-68L22-68L40-38z'); g.fillStyle = ink('#8a3a30'); g.fillRect(10, -80, 10, 20); g.fillStyle = pane; g.fillRect(-20, -28, 14, 14); g.fillRect(6, -28, 14, 14); }
+    else { shape(g, ink('#fff0d2'), 'M-22 10L-14-84L14-84L22 10z'); shape(g, ink('#cf4b32'), 'M-19-82Q0-112 19-82z'); g.fillStyle = pane; g.fillRect(-6, -52, 12, 14); g.translate(0, -84); g.rotate(o.turn + (calm.matches ? 0 : now * .9)); for (let i = 0; i < 4; i++) { g.rotate(TAU / 4); line(g, ink('#6b4632'), 4, 0, 0, 0, -62); g.fillStyle = ink('#ffe3b0'); g.fillRect(2, -62, 14, 44); } }
+  } g.restore();
+}
+function nestTree(s, now) {
+  g.save(); g.translate(route.end + NEST.x, -46); const ink = (h, m) => css(lit(h, s, m)), glow = clamp((s.t - .6) * 3, .25, 1);
+  shape(g, ink('#6b4632'), 'M-42 16Q-20-10-22-90Q-30-150-84-186L-74-200Q-28-176-8-206L10-206Q24-170 78-200L86-186Q32-150 24-90Q22-10 46 16z');
+  for (const [x, y, r] of [[-92, -226, 58], [92, -226, 58], [-46, -300, 62], [50, -304, 60], [0, -348, 52]]) oval(g, x, y, r, r * .92, ink('#3b8a5c')); for (const [x, y, r] of [[-106, -240, 34], [76, -246, 34], [-58, -320, 36], [36, -330, 40]]) oval(g, x, y, r, r * .9, ink('#69b06a'));
+  oval(g, 0, -250, 62, 50, ink('#2a5f4c')); shape(g, ink('#b7803f'), 'M-48-240Q0-218 48-240Q40-200 0-198Q-40-200-48-240z'); for (let i = 0; i < 7; i++) line(g, ink('#8a5a2c'), 2.4, -42 + i * 13, -232, -30 + i * 10, -206);
+  for (let i = 0; i < 6; i++) { const x = -130 + i * 52, y = -170 + Math.sin(i * 2.1) * 14 + Math.sin(now * 1.4 + i) * 3; line(g, ink('#4a3426'), 1.6, x, y - 22, x, y); g.fillStyle = `rgba(255,214,110,${.28 * glow})`; g.beginPath(); g.arc(x, y + 6, 24, 0, TAU); g.fill(); oval(g, x, y + 6, 7, 9, '#ffd76e'); } g.restore();
+}
+function crops(kind, x0, x1, col) { // rows of planting that follow the hillside
+  g.strokeStyle = g.fillStyle = col; g.lineWidth = 3.4; g.lineCap = 'round'; const gap = 46;
+  const foot = cam.y + H / cam.z;
+  for (let row = 0; row < 16; row++) {
+    const deep = 34 + row * 37 + row * row * 2, k = Math.max(.3, 1 - row * .1); if (deep - 420 * k > foot) break; g.globalAlpha = Math.max(.26, .85 - row * .085); g.beginPath();
+    for (let i = Math.floor(x0 / gap); i * gap < x1; i++) {
+      const x = i * gap + (row % 2) * gap / 2; if (x < x0 || x >= x1) continue; const y = ground(x) * k + deep, s = slope(x) * k;
+      if (kind === 'wheat') { g.moveTo(x, y + 9); g.lineTo(x, y - 9); g.moveTo(x - 7, y - 5); g.lineTo(x, y + 2); g.lineTo(x + 7, y - 5); }
+      else if (kind === 'poppy') { g.moveTo(x + 6, y); g.arc(x, y, 5, 0, TAU); if (row % 2) { g.moveTo(x + 16, y + 8 + s * 14); g.arc(x + 14, y + 8 + s * 14, 2, 0, TAU); } }
+      else if (kind === 'furrow') { g.moveTo(x - 15, y - s * 15); g.lineTo(x + 15, y + s * 15); }
+      else if (kind === 'lavender') { for (const d of [-7, 0, 7]) { g.moveTo(x + d, y + 7 + s * d); g.lineTo(x + d * 1.5, y - (d ? 7 : 11) + s * d); } }
+      else { g.moveTo(x - 17, y - s * 17); g.quadraticCurveTo(x, y + 17, x + 17, y + s * 17); }
+    } if (kind === 'poppy') g.fill(); else g.stroke();
+  } g.globalAlpha = 1;
+}
+function land(s, t, now) {
+  const x0 = cam.x - 30, x1 = cam.x + W / cam.z + 30, foot = cam.y + H / cam.z + 20, by = Math.max(5, 7 / cam.z);
+  for (const o of scenery) plant(o, s, now, x0, x1); if (route.end + NEST.x < x1 + 300) nestTree(s, now);
+  const span = (key, more) => { const q = g.createLinearGradient(0, 0, route.len, 0), L = route.lands; L.forEach((l, i) => { const c = css(lit(l[key], s, more)); if (i) q.addColorStop(i / 3 + .012, c); else q.addColorStop(0, c); if (i < 2) q.addColorStop((i + 1) / 3 - .012, c); }); return q; };
+  const top = new Path2D(); top.moveTo(x0, ground(x0)); for (let x = x0 + by; x <= x1 + by; x += by) top.lineTo(x, ground(x)); const all = new Path2D(top); all.lineTo(x1 + by, foot); all.lineTo(x0, foot); all.closePath();
+  g.fillStyle = span('soil', 0); g.fill(all); g.save(); g.clip(all);
+  // the side of each hill facing away from the sun falls into shade
+  const lean = clamp(t * 2 - 1, -1, 1); const shade = mix(s.light, [32, 30, 70], .75), fade = g.createLinearGradient(0, -260, 0, 170); fade.addColorStop(0, css(shade, .06 + Math.abs(lean) * .2)); fade.addColorStop(1, css(shade, 0)); g.fillStyle = fade;
+  for (let i = Math.max(0, piece(x0) - 1); i < pts.length - 1 && pts[i].x < x1; i++) { const a = pts[i], b = pts[i + 1], down = b.y > a.y; if (down !== lean < 0 || Math.abs(b.y - a.y) < 30) continue; const c = down ? a : b, d = down ? b : a; g.beginPath(); g.moveTo(c.x, c.y); for (let k = 0; k <= 14; k++) { const x = lerp(c.x, d.x, k / 14); g.lineTo(x, ground(x)); } g.quadraticCurveTo(lerp(c.x, d.x, .35), d.y + 30, c.x + (d.x - c.x) * .12, d.y + 190); g.quadraticCurveTo(c.x + (d.x - c.x) * -.06, lerp(c.y, d.y, .6), c.x, c.y); g.fill(); }
+  route.lands.forEach((l, i) => { const a = Math.max(x0, i ? route.len * i / 3 : -1e5), b = Math.min(x1, i < 2 ? route.len * (i + 1) / 3 : 1e6); if (a < b) crops(l.crop, a, b, css(lit(l.mark, s, .04))); });
+  g.lineWidth = 34; g.lineJoin = 'round'; g.strokeStyle = span('turf', -.04); g.stroke(top); g.restore(); g.lineWidth = 4; g.strokeStyle = css(mix(lit('#ffffff', s), s.low, .3), .7); g.stroke(top);
+}
+function icon(c, kind, now) { // drawn about 20 units either side of the middle
+  if (kind === 'sundrop') { shape(c, '#ffb52e', 'M0-20Q15-2 13 7Q10 18 0 18Q-10 18-13 7Q-15-2 0-20z'); oval(c, -4, 7, 3.5, 5, '#ffe9a8', .3); }
+  if (kind === 'tailwind') { line(c, '#1f8ea3', 4.5, -17, -5, 3, -5, 14, -4, 9, -13); line(c, '#1f8ea3', 4.5, -12, 3, 8, 3, 21, 3, 15, 12); line(c, '#1f8ea3', 4.5, -17, 11, -2, 11); }
+  if (kind === 'thermal') { shape(c, '#f2683c', 'M0-18L15-2L6-2L6 4L-6 4L-6-2L-15-2z'); for (const y of [9, 15]) line(c, '#f2683c', 3.6, -9, y, -3, y - 4, 3, y + 4, 9, y); }
+  if (kind === 'wet') { shape(c, '#4f8fd0', 'M0-20Q15-2 13 7Q10 18 0 18Q-10 18-13 7Q-15-2 0-20z'); oval(c, -4, 7, 3.5, 5, '#cfe6ff', .3); }
+  if (kind === 'cushion') { c.fillStyle = '#a98be0'; c.beginPath(); c.arc(-8, 3, 8, 0, TAU); c.arc(1, -4, 11, 0, TAU); c.arc(11, 3, 7, 0, TAU); c.rect(-8, 3, 19, 8); c.fill(); }
+}
+function goods(now) {
+  const x0 = cam.x - 60, x1 = cam.x + W / cam.z + 60, big = Math.max(1, .52 / cam.z);
+  for (const t of things) { if (t.x > x1) break; if (t.got || t.x < x0) continue; const y = t.y + Math.sin(now * 3 + t.x) * 4; g.save(); g.translate(t.x, y);
+    if (t.kind === 'cherry') { g.scale(big, big); oval(g, 0, 1, 10, 10, '#c9302c'); oval(g, -3, -2, 3, 3, '#ff9b85'); leaf(g, 0, -7, 9, -15, 3.4, '#3f8a55'); }
+    else { g.scale(big * 1.15, big * 1.15); g.strokeStyle = POWERS[t.kind].col; g.lineWidth = 5; g.fillStyle = '#fff3d9'; g.beginPath(); g.arc(0, 0, 30, 0, TAU); g.fill(); g.stroke(); icon(g, t.kind, now); } g.restore(); }
+}
+function hero(now, dt) {
+  const b = bird, k = Math.max(1.25, .72 / cam.z), cx = b.x + b.nx * BODY * k, cy = b.y + b.ny * BODY * k; // the bird is never drawn too small to read
+  if (b.nested) { b.pose.joy = true; animate(b.pose, 'sleep', dt, 1); b.pose.sleep = false; }
+  else animate(b.pose, (state === 'night' || state === 'done') && !b.air && b.speed < 60 ? 'sleep' : b.dive ? 'dive' : !b.air || b.air < .05 ? 'slide' : b.vy < 60 || b.speed < 420 ? 'flap' : 'glide', dt, BIRDS[save.bird].beat, -b.vy / 110);
+  streak.push({ x: cx, y: cy, v: b.speed, dive: b.dive }); if (streak.length > 26) streak.shift(); if (!calm.matches && !b.nested) { g.lineCap = 'butt'; for (let i = 1; i < streak.length; i++) { const p = streak[i - 1], q = streak[i], a = i / streak.length * clamp((q.v - 480) / 700, 0, .75); if (a < .02) continue; g.strokeStyle = tail > 0 ? `rgba(120,225,240,${a})` : `rgba(255,250,232,${a})`; g.lineWidth = i / streak.length * (tail > 0 ? 20 : 11) * k; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } }
+  g.save(); g.translate(cx, cy); g.rotate(b.turn); g.scale(k, k); if (cushion > 0) { g.globalAlpha = cushion < 1.5 && now * 6 % 2 < 1 ? .3 : .75; for (const [x, y, r] of [[-20, 17, 9], [-8, 21, 11], [6, 21, 11], [18, 16, 9]]) oval(g, x, y, r, r * .8, '#e9ddff'); g.globalAlpha = 1; }
+  if (b.stun > 0 && !calm.matches) g.rotate(Math.sin(now * 60) * .16); drawBird(g, save.bird, b.pose); if (b.stun > 0) { bolt(g, -26, -26, .8, '#ffe45c'); bolt(g, 30, -30, .7, '#ffe45c'); } if (b.wet > .15) for (let i = 0; i < 4; i++) { const u = (now * 1.5 + i * .27) % 1; oval(g, -16 + i * 10 - u * 14, 16 + u * 26, 2.2, 3.4, `rgba(120,185,240,${b.wet * (1 - u)})`); } g.restore();
+  if (b.dive && b.air > .1 && !calm.matches) { g.strokeStyle = 'rgba(255,250,232,.8)'; g.lineWidth = 2.6 * k; g.beginPath(); for (let i = 0; i < 4; i++) { const a = b.turn, o = (i - 1.5) * 15 * k, l = (30 + (now * 900 + i * 37) % 50) * k; g.moveTo(cx - Math.cos(a) * 38 * k - Math.sin(a) * o, cy - Math.sin(a) * 38 * k + Math.cos(a) * o); g.lineTo(cx - Math.cos(a) * (38 * k + l) - Math.sin(a) * o, cy - Math.sin(a) * (38 * k + l) + Math.cos(a) * o); } g.stroke(); }
+  if (b.pose.sleep) { g.fillStyle = '#fff3d9'; for (let i = 0; i < 3; i++) { const u = (now * .5 + i / 3) % 1; g.globalAlpha = 1 - u; g.font = `${(16 + u * 14) * k}px Caprasimo,Georgia,serif`; g.fillText('z', cx + (24 + u * 26) * k, cy - (24 + u * 50) * k); } g.globalAlpha = 1; }
+}
+function bits(dt) {
+  for (const p of sparks) { p.t += dt; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const a = 1 - p.t / p.life; if (a <= 0) continue; g.globalAlpha = a; g.fillStyle = p.col; g.beginPath(); const r = p.r * Math.max(1, .6 / cam.z); if (p.kind === 'star') { for (let i = 0; i < 8; i++) { const q = i / 8 * TAU + p.t * 4, l = i % 2 ? r * .7 : r * 2; g.lineTo(p.x + Math.cos(q) * l, p.y + Math.sin(q) * l); } } else g.arc(p.x, p.y, r, 0, TAU); g.fill(); } g.globalAlpha = 1; sparks = sparks.filter((p) => p.t < p.life);
+}
+/* ---------- the day ticket: the sun crosses the arc while the bird crosses the ground ---------- */
+function ticket(now) {
+  const small = W < 620, w = small ? Math.min(W - 136, 260) : 330, h = small ? 78 : 88, x = small ? 12 : (W - w) / 2, y = 12, t = clamp(sunGlide / route.day, 0, 1), rest = route.day - day, base = y + h - 20, a = x + 22, l = w - 104, late = rest < 15;
+  g.fillStyle = '#fff3d9'; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); const arc = (u) => [a + l * u, base - Math.sin(Math.PI * u) * (h - 42)];
+  g.lineWidth = 3; g.lineCap = 'round'; for (const [from, to, col] of [[t, 1, '#d9c493'], [0, t, '#ffb52e']]) { g.strokeStyle = col; g.beginPath(); for (let i = 0; i <= 24; i++) g.lineTo(...arc(lerp(from, to, i / 24))); g.stroke(); }
+  const p = clamp(bird.x / route.end, 0, 1); g.lineWidth = 5; g.strokeStyle = '#d9c493'; g.beginPath(); g.moveTo(a, base); g.lineTo(a + l, base); g.stroke(); g.lineCap = 'butt'; for (const z of zones) { g.strokeStyle = WEATHER[z.kind].col; g.beginPath(); g.moveTo(a + l * z.x0 / route.end, base); g.lineTo(a + l * z.x1 / route.end, base); g.stroke(); } g.lineCap = 'round'; g.strokeStyle = '#3f8a55'; g.beginPath(); g.moveTo(a, base); g.lineTo(a + l * p, base); g.stroke();
+  const [sx, sy] = arc(t); oval(g, sx, sy, 8, 8, late ? '#d8432b' : '#ffb52e'); g.strokeStyle = '#20264a'; g.lineWidth = 2; g.stroke(); g.save(); g.translate(a + l + 4, base); shape(g, '#3f8a55', 'M-2 4L-2-6Q-12-8-9-16Q0-24 9-16Q12-8 2-6L2 4z'); g.restore(); g.save(); g.translate(a + l * p, base - 6); g.scale(.34, .34); drawBird(g, save.bird, bird.pose); g.restore();
+  g.fillStyle = late && now * 3 % 2 < 1 ? '#d8432b' : '#20264a'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.font = '25px Caprasimo,Georgia,serif'; g.fillText(clock(rest), x + w - 14, y + h * .5); g.font = '800 17px "Alegreya Sans",system-ui,sans-serif'; g.fillStyle = '#20264a'; g.fillText(cherries, x + w - 14, y + h - 14); const bw = g.measureText(cherries).width; oval(g, x + w - 26 - bw, y + h - 19, 6, 6, '#c9302c'); leaf(g, x + w - 26 - bw, y + h - 24, x + w - 20 - bw, y + h - 30, 2.4, '#3f8a55'); g.textAlign = 'left';
+  let n = 0; for (const [kind, v] of [['tailwind', tail], ['cushion', cushion], ['wet', bird.wet > .15 ? bird.wet : 0]]) if (v > 0) { const cx = small ? x + 26 + n++ * 54 : x - 36 - n++ * 54, cy = small ? y + h + 32 : y + h / 2; oval(g, cx, cy, 22, 22, '#fff3d9'); g.strokeStyle = kind === 'wet' ? '#4f8fd0' : POWERS[kind].col; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, 22, -TAU / 4, -TAU / 4 + TAU * clamp(kind === 'wet' ? v : v / POWERS[kind].secs, 0, 1)); g.stroke(); g.save(); g.translate(cx, cy); g.scale(.66, .66); icon(g, kind, now); g.restore(); }
+}
+function banner(dt) {
+  g.textAlign = 'center'; for (const m of words) { m.t += dt; const a = clamp(m.t * 9, 0, 1) * clamp((1.7 - m.t) * 3, 0, 1); if (a <= 0) continue; const size = clamp(W * .06, 28, 54), pop = calm.matches ? 1 : 1 + .35 * Math.exp(-m.t * 13), y = W < 620 ? 205 : Math.max(150, H * .26); g.save(); g.globalAlpha = a; g.translate(W / 2, y); g.scale(pop, pop); g.lineJoin = 'round'; g.strokeStyle = '#20264a'; g.font = `${size}px Caprasimo,Georgia,serif`; g.lineWidth = 9; g.strokeText(m.text, 0, 0); g.fillStyle = m.col === '#fff3d9' || m.col === '#ffd766' ? m.col : mixText(m.col); g.fillText(m.text, 0, 0); g.font = '800 21px "Alegreya Sans",system-ui,sans-serif'; g.lineWidth = 6; g.strokeText(m.sub, 0, 30); g.fillStyle = '#fff3d9'; g.fillText(m.sub, 0, 30); g.restore(); } g.textAlign = 'left';
+}
+const mixText = (h) => css(mix(rgb(h), [255, 243, 217], .5));
+function hint() { // first flights only, until eight perfect volleys have been flown
+  if (!startHints || state !== 'fly') return; if (save.volleys >= 8) { startHints = false; return; }
+  const b = bird, down = b.air < .05 ? slope(b.x + b.vx * .16) > .06 : pilot(), text = down ? 'Hold to dive' : b.air > .05 && b.vy > 0 ? 'Wait for a downhill' : 'Let go to soar', wrong = down !== holding; g.font = '24px Caprasimo,Georgia,serif'; const w = g.measureText(text).width + 40, y = H - (H > W ? 90 : 62); g.globalAlpha = wrong ? 1 : .6; g.fillStyle = down ? '#d8432b' : '#fff3d9'; g.beginPath(); g.roundRect(W / 2 - w / 2, y - 24, w, 48, 24); g.fill(); g.fillStyle = down ? '#fff' : '#20264a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, y + 1); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.globalAlpha = 1;
+}
+function draw(dt, now) {
+  aim(dt); sunGlide += (day - sunGlide) * ease(5, dt); const menu = state === 'menu', t = menu ? .12 + .5 * clamp(bird.x / route.end, 0, 1) : sunGlide / route.day + (state === 'night' || (state === 'done' && day >= route.day) ? Math.min(after * .04, .1) : 0), s = (moods(dt), dull(skyAt(t))); s.t = t;
+  g.setTransform(D, 0, 0, D, 0, 0); sky(s, t, now); far(s, 0); far(s, 1); shake *= 1 - ease(12, dt); const jx = shake ? Math.sin(now * 90) * shake : 0, jy = shake ? Math.cos(now * 73) * shake : 0, z = cam.z * D; g.setTransform(z, 0, 0, z, -cam.x * z + jx, -cam.y * z + jy);
+  land(s, t, now); pools(s); if (state !== 'home' && state !== 'done') goods(now); clouds(now); bits(dt); hero(now, dt); g.setTransform(D, 0, 0, D, 0, 0); air(now, dt); if (state === 'fly') edge(); if (!menu && state !== 'done') { banner(dt); if (!paused) { ticket(now); hint(); } }
+}
+
+/* ================= menu ================= */
+const previews = [];
+for (const [id, b] of Object.entries(BIRDS)) { const el = document.createElement('button'), c = document.createElement('canvas'); el.dataset.bird = id; el.append(c, b.name); const k = document.createElement('small'); k.textContent = b.kind; el.append(k); el.onclick = () => { save.bird = id; keep(); menuText(); }; $('birds').append(el); previews.push({ id, c, el, pose: newPose(), n: previews.length }); }
+for (const r of ROUTES) { const el = document.createElement('button'); el.dataset.route = r.id; el.onclick = () => { save.route = r.id; keep(); reset(); menuText(); }; $('routes').append(el); }
+if (!BIRDS[save.bird]) save.bird = 'pip'; if (!ROUTES.some((r) => r.id === save.route)) save.route = 'barley';
+function menuText() {
+  for (const p of previews) p.el.setAttribute('aria-pressed', p.id === save.bird);
+  for (const el of $('routes').children) { const r = ROUTES.find((q) => q.id === el.dataset.route), b = save.best[r.id]; el.setAttribute('aria-pressed', r.id === save.route); el.textContent = r.name; const k = document.createElement('small'); k.textContent = b ? `Best: ${clock(b.left)} to spare, ${b.suns} of 3 suns` : r.note; el.append(k); }
+}
+function showBirds(dt, now) {
+  for (const p of previews) { const w = p.c.clientWidth, h = p.c.clientHeight; if (!w) continue; if (p.c.width !== Math.round(w * D) || p.c.height !== Math.round(h * D)) { p.c.width = Math.round(w * D); p.c.height = Math.round(h * D); }
+    const c = p.c.getContext('2d'), on = p.id === save.bird, cyc = now % 3.2, dive = on && cyc > 2.1; if (!calm.matches || on) animate(p.pose, dive ? 'dive' : 'flap', calm.matches ? dt * .4 : dt, BIRDS[p.id].beat * .55, dive ? -4 : 1); p.turn = lerp(p.turn || 0, dive ? .55 : -.08, ease(8, dt));
+    c.setTransform(D, 0, 0, D, 0, 0); c.clearRect(0, 0, w, h); const k = Math.min(w / 128, h / 100); c.translate(w * .52, h * .58); c.scale(k, k); c.rotate(p.turn); drawBird(c, p.id, p.pose); }
+}
+
+/* ================= controls and the main loop ================= */
+const press = (e) => { if (state !== 'fly' || paused) return; if (e.button) return; wake(); holding = true; if (e.cancelable) e.preventDefault(); };
+const letGo = () => { holding = false; };
+cv.addEventListener('pointerdown', press); addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); addEventListener('blur', () => { letGo(); pause(); }); addEventListener('contextmenu', (e) => { if (state === 'fly') e.preventDefault(); }); cv.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+const DIVE_KEYS = ['Space', 'ArrowDown', 'KeyS', 'Enter'];
+addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyM' && !e.repeat) $('bMute').click(); else if (e.code === 'Escape' || e.code === 'KeyP') { if (e.repeat) return; paused ? resume() : pause(); } else if (DIVE_KEYS.includes(e.code) && state === 'fly' && !paused && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); wake(); holding = true; } });
+addEventListener('keyup', (e) => { if (DIVE_KEYS.includes(e.code)) holding = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); pause(); ac?.suspend(); } else if (ac && !paused) ac.resume(); });
+const soundLook = () => { $('bMute').setAttribute('aria-pressed', !save.mute); $('waves').setAttribute('d', save.mute ? 'M17 9.500l5 5M22 9.500l-5 5' : 'M16.500 9q2 3 0 6M19.500 6.500q4 5.500 0 11'); };
+$('bMute').onclick = () => { save.mute = !save.mute; keep(); wake(); if (out) out.gain.value = save.mute ? 0 : .55; soundLook(); $('bMute').blur(); };
+$('bPause').onclick = pause; $('bGo').onclick = begin; addEventListener('resize', resize);
+let last = 0, bank = 0;
+function frame(ms) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, (ms - last) / 1000 || 0), now = ms / 1000; last = ms;
+  if (!paused && state !== 'done' && !(state === 'menu' && calm.matches)) { bank += dt; while (bank >= STEP) { bank -= STEP; step(); } }
+  draw(paused ? 0 : dt, now); if (state === 'menu') showBirds(dt, now); music(dt);
+}
+resize(); reset(); menuText(); soundLook(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

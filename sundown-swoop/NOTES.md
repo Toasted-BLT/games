@@ -1,0 +1,124 @@
+# Sundown Swoop: working notes
+
+## What it is
+
+A one-button arcade game for one player. A bird rides rolling hills: hold to dive, let go to soar. It leaves at sunrise and must reach the nest at the end of the route before sunset, or the game ends. The owner asked for a game inspired by Tiny Wings. The genre and the hold-to-dive idea are the inspiration; the name, birds, art, routes, power-ups, clock, sound and code are original.
+
+Play it at https://toasted-blt.github.io/games/sundown-swoop/
+
+## How it is built
+
+Everything is in `index.html`: styles, page, then one script. Apart from `cover.jpg`, the menu picture, there are no image or sound files. The art is drawn on a canvas and the sounds and music are generated. Only the two fonts load from outside (Google Fonts: Caprasimo and Alegreya Sans), with fallbacks.
+
+The script is divided by comment headings:
+
+| Section | What it holds |
+|---|---|
+| numbers to tune | Gravity, drag, volley bonus, `POWERS`, and `ROUTES` with their colours |
+| sound | `pluck`, `puff`, and `music`, which speeds up as volleys are chained |
+| the birds | `wing` (the jointed wing), `BIRDS` (the six models), `animate` (chooses the pose) |
+| the hills | `buildRoute`, `ground` (height at a point), `slope` |
+| the flight | `step` (all the physics), `grab`, `volley`, `pilot`, `roost`, `nightfall`, `finish` |
+| drawing the world | Camera, sky, hills, crops, trees, the bird, and the day ticket at the top |
+| menu, controls | Choosing, mouse, touch and keyboard |
+
+The physics runs in fixed steps of 1/120 second. `state` says what is happening: menu, fly, home (gliding into the nest), night (sunset came first) or done.
+
+A **perfect volley** needs all of these: the bird was in the air, the player dived, it landed on a downhill nearly in line with the slope (`CLEAN`), and it then left the ground from the next uphill. The bonus is added as it takes off. A bad landing, or rolling over a crest without taking off, ends the run of volleys.
+
+**Taking off:** diving stores up a spring (`charge`). When the player lets go, the bird kicks off the next uphill at its steepest part, or straight away if they let go after that. Without this, only a fast bird could leave the ground.
+
+**Weather** is on the last three routes. It comes in stretches (`zones`) with calm gaps:
+
+| Weather | What it does | What the player should do |
+|---|---|---|
+| Headwind | Slows open wings, much less near the ground | Hold to tuck in |
+| Wind behind you | Pushes open wings along | Let go and stay up |
+| Rain | Soaks the wings, so the bird is heavier and springs less | Fly a perfect volley to shake dry |
+| Puddles, in rain | Drag hard on a diving bird | Let go before the puddle and skim it |
+| Thunderclouds | Take away most of the speed, and the dive for a moment | Dive sooner to pass under, or go over |
+
+The cloud cushion protects from all of it, but one thundercloud uses it up. The day ticket shows the coming weather as coloured stretches.
+
+Each bird model is drawn facing right around the middle of its body. The wings have a shoulder and a wrist worked out in three dimensions and then flattened, so flapping, gliding and the tucked dive are all the same wing at different angles.
+
+## Where to change things
+
+| To change | Look for |
+|---|---|
+| How floaty or heavy flight feels | `G_SOAR` and `G_DIVE` |
+| How hard the bird springs off an uphill | `SPRING` |
+| Speed kept after a clumsy landing | `KEEP` |
+| Weather strength | `WEATHER` (`push`), `TUCKED`, `SOAK`, `DRY`, `HEAVY`, `SPLASH`, `ZAP` |
+| Which weather a route has | `weather` and `puddles` in `ROUTES` |
+| How long weather lasts, and where clouds hang | `buildWeather` |
+| The first hills | `START` and the first loop in `buildRoute` |
+| Reward for a perfect volley | `VOLLEY` |
+| How strict a perfect landing is | `CLEAN`. Lower is easier |
+| Length of the day, route length, hill size and steepness | `ROUTES` |
+| Time added by a sundrop | `grab`: the 6 |
+| Cherries needed for a second of daylight | `CHERRIES_PER_SECOND` |
+| How often power-ups and cherries appear | `buildRoute` |
+| Time left needed for two or three suns | `sunsFor` |
+| Sky colours through the day | `SKY` |
+
+To add a bird: add an entry to `BIRDS` with wing sizes and colours, a `back` (tail and legs) and a `body`. It appears in the menu by itself.
+
+## Decisions
+
+- **Letting go always gets you airborne.** On the first version the owner spent the first three or four hills on the ground. The spring, a high first hilltop, three even opening hills and softer clumsy landings fix that. `opening.mjs` guards it.
+- **Weather changes when to hold, not just how hard it is.** The owner found the first routes easy and asked for more to think about, not an earlier sunset. Each kind of weather has a right answer using the one button. `balance.mjs` checks that reacting beats ignoring it.
+- **The first three routes stay calm,** so beginners can learn and old best times stay fair. Weather has its own random numbers, so changing it never moves the hills.
+- **A puddle can't slow a bird below 320,** so nobody ends up crawling again.
+- **Thunderclouds show a badge at the edge of the screen before they appear,** because a phone can't show far enough ahead at full speed.
+- **The birds only look different.** The owner asked for this. `beat` and the wing sizes change the animation, never the physics.
+- **The hills are the same every time.** Each route has a fixed `seed`, so players can learn it and best times are fair. Changing the seed or the order of random calls in `buildRoute` changes the route.
+- **The sun in the sky is the clock.** The ticket at the top shows the same thing: if the bird is ahead of the sun, it is on time.
+- **Cherries and sundrops give daylight, not points,** so everything collected helps with the one goal.
+- **A bird never stops or goes backwards.** A missed valley costs time, not the game.
+- **All routes are open from the start,** so nobody is stuck behind one they can't finish.
+- **The bird is drawn larger when the view zooms out,** so it can still be seen on a phone.
+- **Hints show until eight perfect volleys have been flown,** then never again.
+- **With reduced motion on,** the flight behind the menu, screen shake, speed trail and most sparks are off.
+
+## Saved data
+
+In localStorage: `sds-save`, holding the bird, route, sound choice, volleys flown (for the hints) and the best result for each route. Keep the name and the route and bird ids, or convert old saves.
+
+## How to test
+
+1. Open `index.html`, choose a bird and press **Fly**.
+2. Hold on a downhill, let go on the uphill, and look for "Perfect volley".
+3. Finish a route, and let the sun set on another.
+4. Check at phone width.
+
+### Automated tests
+
+These need Node.js and Playwright with its Chromium browser. Run them from the `games` folder.
+
+| Command | What it does |
+|---|---|
+| `node tests/run.mjs sundown-swoop` | Runs all three below, in under a minute |
+| `node sundown-swoop/tests/balance.mjs` | Six kinds of computer player fly every route. Skilled ones must win; never diving and always holding must lose. Then many flights with and without reacting to the weather |
+| `node sundown-swoop/tests/opening.mjs` | A clumsy beginner flies the first hills 30 times per route, and must be in the air more than half the time |
+| `node sundown-swoop/tests/play.mjs` | Menus, all six birds, mouse, keyboard, touch, power-ups, volleys, pausing, winning, losing and saving |
+
+The tests load a copy of the page with one extra line that lets them look inside (`tests/lib/open.mjs`). `index.html` itself has nothing added for testing.
+
+## Known limits
+
+- The day lengths were set using computer players. Real people may find them too easy or too hard.
+- Sound, touch and smoothness had not been tried on a real phone when these notes were written, only at phone size in a desktop browser.
+- `cover.jpg` is a screenshot, so it doesn't update when the game changes.
+
+## Ideas
+
+- Snow or fog
+- A new route each day
+- Racing the ghost of your best flight
+
+## Change log
+
+- **2026-12-24:** First version.
+- **2026-12-24:** Easier to get flying: letting go on an uphill springs the bird off it, the first hills are faster and even, clumsy landings cost less speed, and the hints come a little earlier. Days are slightly shorter to match.
+- **2026-12-24:** Added three routes with weather: Whistling Ridge (wind), Puddle Fen (rain and puddles) and Thunder Tops (storms).

@@ -9,6 +9,7 @@ await inBrowser([
   { name: 'mouse', view: DESKTOP, init, run: async (page, url) => {
     await open(page, url); await noSideScroll(page, 'menu'); check('there are six birds', (await page.locator('[data-bird]').count()) === 6 && (await page.evaluate(() => Object.keys(sds.BIRDS).length)) === 6);
     for (const id of await page.evaluate(() => Object.keys(sds.BIRDS))) { await page.click(`[data-bird=${id}]`); await pump(page, .3); check(`${id} can be chosen`, (await page.evaluate(() => sds.save.bird)) === id && (await page.getAttribute(`[data-bird=${id}]`, 'aria-pressed')) === 'true'); }
+    check('the ratings follow the chosen bird', (await page.locator('#about li').count()) === 6 && (await page.textContent('#about p')).startsWith('Springs')); check('every bird has its own traits', await page.evaluate(() => new Set(Object.values(sds.TRAITS).map((t) => JSON.stringify(t))).size === 6));
     await page.click('#bGo'); check('Fly starts the day', (await get(page, 'state')) === 'fly' && (await get(page, 'day')) === 0); await pump(page, .3);
     await page.mouse.move(500, 300); await page.mouse.down(); await pump(page, .4); check('holding the mouse dives and tucks the wings', await page.evaluate(() => sds.bird.dive && sds.bird.pose.fold > .9)); await page.mouse.up(); await pump(page, .6); check('letting go opens them', await page.evaluate(() => !sds.bird.dive && sds.bird.pose.fold < .5));
     await page.click('#bPause'); const d = await get(page, 'day'); await pump(page, 1); check('pausing stops the day', (await get(page, 'day')) === d && (await page.isVisible('#cOn'))); await page.click('#cOn'); await pump(page, .5); check('and it carries on', (await get(page, 'day')) > d);
@@ -20,7 +21,7 @@ await inBrowser([
   { name: 'rules', view: DESKTOP, init, run: async (page, url) => {
     await open(page, url); await page.click('#bGo');
     const r = await page.evaluate(() => {
-      const S = sds, o = {}; for (let i = 0; i < 1200; i++) S.step(); const t = (kind) => ({ x: S.bird.x, y: S.bird.y, kind });
+      const S = sds, o = {}; S.TRAITS.pip = { ...S.EVEN }; S.begin(); for (let i = 0; i < 1200; i++) S.step(); const t = (kind) => ({ x: S.bird.x, y: S.bird.y, kind });
       let d = S.day; S.grab(t('sundrop')); o.sundrop = d - S.day; d = S.day; S.grab(t('cherry')); o.cherry = d - S.day; const run = (gust) => { S.begin(); if (gust) S.grab(t('tailwind')); for (let i = 0; i < 300; i++) S.step(); return S.bird.x; }; o.tailwind = run(true) - run(false); S.grab(t('thermal')); o.thermal = S.bird.vy; S.grab(t('cushion')); o.cushion = S.cushion;
       // the same launch with and without the bonus: a perfect volley must leave the hill faster
       S.begin(); const b = S.bird; let before = 0, gain = 0, n = 0; while (S.state === 'fly' && n < 5) { S.set({ holding: S.pilot() }); before = Math.hypot(b.vx, b.vy); const c = S.volleys; S.step(); if (S.volleys > c) { gain += S.bird.speed - before; n++; } } o.gain = gain / n;
@@ -32,7 +33,7 @@ await inBrowser([
   { name: 'weather', view: DESKTOP, init, run: async (page, url) => {
     await open(page, url); check('there are six routes', (await page.locator('[data-route]').count()) === 6);
     const r = await page.evaluate(() => {
-      const S = sds, o = {}, go = (id) => { S.save.route = id; S.begin(); return S.bird; }, zone = (k) => S.zones.find((z) => z.kind === k), steps = (n) => { for (let i = 0; i < n; i++) S.step(); };
+      const S = sds, o = {}; S.TRAITS.pip = { ...S.EVEN }; const go = (id) => { S.save.route = id; S.begin(); return S.bird; }, zone = (k) => S.zones.find((z) => z.kind === k), steps = (n) => { for (let i = 0; i < n; i++) S.step(); };
       go('barley'); o.calm = S.zones.length + S.puddles.length + S.storms.length;
       const fly = (k, hold) => { const b = go('whistle'), z = zone(k), x = z ? z.x0 + 300 : 0; b.x = x; b.y = S.ground(x) - 1500; b.vx = 700; b.vy = 0; b.air = 1; S.set({ holding: hold }); steps(30); return b.vx; };
       o.headOpen = fly('head', false); o.headTucked = fly('head', true); o.tailOpen = fly('tail', false); o.tailTucked = fly('tail', true);

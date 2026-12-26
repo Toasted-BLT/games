@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sundown Swoop</title>
-<meta name="claude:search" content="An arcade flying game for one player. Pick one of six cartoon birds, hold to dive into valleys and let go to soar off the hills, chain perfect volleys for speed, collect power-ups, handle wind, rain and thunderstorms, and reach the nest before the sun sets. A one-button momentum game over rolling, colourful farmland, for phone or computer.">
+<meta name="claude:search" content="An arcade flying game for one player. Pick one of six cartoon birds, each with its own strengths in speed, height, wind, rain and storms, hold to dive into valleys and let go to soar off the hills, chain perfect volleys for speed, collect power-ups, handle wind, rain and thunderstorms, and reach the nest before the sun sets. A one-button momentum game over rolling, colourful farmland, for phone or computer.">
 <meta name="description" content="Dive into the valleys, soar off the hills and get your bird home to roost before the sun goes down.">
 <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,6 +30,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #birds button{background:none;border-radius:14px;padding:4px 4px 8px;line-height:1.1;text-align:center}
 #birds canvas{width:100%;height:84px;display:block;pointer-events:none}
 #birds small{display:block;font-size:15px;font-weight:500}
+#about{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center;border-block:2px solid var(--shade);padding:10px 4px}
+#about p{margin:0;line-height:1.2}
+#about ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,auto);gap:4px 18px;font-size:15px;font-weight:500;line-height:1.2}
+#about li{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#about i{display:flex;gap:3px}#about b{width:11px;height:9px;border-radius:3px;background:var(--shade)}#about b.on{background:var(--red)}
 #birds button:hover,#routes button:hover{background:var(--shade)}
 #birds button[aria-pressed=true],#routes button[aria-pressed=true]{background:var(--sun)}
 .low{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch}
@@ -52,11 +57,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 @media(min-width:900px){#card{margin-right:9vw}}
 @media(max-width:640px){
  #birds{grid-template-columns:repeat(3,1fr);gap:4px}#birds canvas{height:66px}
- .low{grid-template-columns:1fr}.sheet{padding:12px;gap:10px}
- #routes{gap:4px}#routes button{padding:6px 8px}#routes small{font-size:14px}#birds button{padding-bottom:5px}
+ .low{grid-template-columns:1fr}.go{position:sticky;bottom:0}.sheet{padding:12px;gap:10px}
+ #routes{gap:4px}#routes button{padding:6px 8px}#routes small{font-size:14px}#birds button{padding-bottom:5px}#birds canvas{height:58px}#about{grid-template-columns:minmax(0,1fr);padding:7px 2px}#about ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;font-size:14px}#about p{min-height:2.4em;font-size:16px}#about i{gap:2px}#about b{width:7px}#about li{gap:4px}
 }
 @media(max-height:480px){
- #menu{gap:8px}#menu h1{font-size:38px}#menu header p{display:none}#birds canvas{height:58px}.sheet{padding:10px;gap:8px}#birds button{padding:2px 2px 6px}#routes button{min-height:44px;padding:3px 12px}.go{min-height:44px}
+ #menu{gap:8px}#menu h1{font-size:38px}#menu header p{display:none}#birds canvas{height:58px}.sheet{padding:10px;gap:8px}#birds canvas{height:42px}#about{padding:4px 2px}#about p{font-size:15px}#about ul{font-size:14px;gap:0 14px}#birds button{padding:2px 2px 4px}#routes button{min-height:44px;padding:3px 12px}.go{min-height:44px}
  #card{padding:14px 18px;width:min(520px,100%)}.acts .go{min-height:46px;padding:0 24px;font-size:21px}.acts .plain{min-height:46px;padding:0 10px}#card table{margin:8px 0 10px}#card td{padding:2px 0}.suns{margin-top:8px}.suns svg{width:32px;height:32px}
 }
 </style>
@@ -71,6 +76,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
  <header><h1>Sundown Swoop</h1><p>Hold to dive. Let go to soar. Be home before dark.</p></header>
  <div class="sheet">
   <div id="birds" role="group" aria-label="Choose your bird"></div>
+  <div id="about" aria-live="polite"><p></p><ul></ul></div>
   <div class="low"><div id="routes" role="group" aria-label="Choose a route"></div><button class="go" id="bGo">Fly</button></div>
  </div>
 </section>
@@ -92,6 +98,23 @@ const KEEP = 0.62;           // a clumsy landing still keeps this much of the sp
 const SPRING = { least: 110, most: 230, fill: .3 }; // the kick off an uphill after a dive: upward speed, and seconds of diving for a full one
 const BODY = 19;             // from the middle of the bird to its tummy
 const CHERRIES_PER_SECOND = 20; // this many cherries buy one more second of daylight
+const ZAP = .32;             // speed kept after flying into a thundercloud
+// What makes each bird different. Everything is a multiplier (1 is ordinary) except clean and zap, which replace CLEAN and ZAP.
+// soar and dive: weight with wings open and tucked. drag: air resistance. glide: more of the same, wings open only. spring: kick off an uphill. bonus: perfect volley.
+// clean: how exact a landing must be, lower is easier. keep: speed left after a clumsy landing. wind: how much any wind moves it.
+// soak: how fast it gets wet. splash: how hard puddles drag. zap: speed left after a thundercloud. reach: how much of a cloud catches it. top: top speed.
+const EVEN = { soar: 1, dive: 1, drag: 1, glide: 1, spring: 1, bonus: 1, clean: CLEAN, keep: 1, wind: 1, soak: 1, splash: 1, zap: ZAP, reach: 1, top: 1 };
+const TRAITS = {
+  pip:      { clean: .845, keep: 1.12, drag: 1.07, dive: 1.08, wind: .5, soak: .4, zap: .95, reach: .25 },
+  biscuit:  { soak: .1, splash: .1, soar: 1.05, drag: .95 },
+  mabel:    { soar: .88, glide: .3, top: .9, wind: 1.6, soak: 2, splash: 1.6, reach: 1.2 },
+  mango:    { top: 1.22, drag: .75, clean: .854, spring: .9, wind: 2.4, soak: 2.5, splash: 2, zap: .1, reach: 1.2 },
+  gus:      { dive: 1.1, drag: 1.06, spring: .9, wind: .1, soak: 2.2, zap: .12, reach: 1.6 },
+  florence: { spring: 1.35, soar: 1.25, glide: .65, bonus: 1.22, wind: 1.3, splash: .8 },
+};
+for (const id in TRAITS) TRAITS[id] = { ...EVEN, ...TRAITS[id] };
+// The bars in the menu, 1 to 5, worked out from the traits so they always tell the truth
+const RATINGS = { Speed: (t) => 3 + (t.top - 1) * 5 + (1 - t.drag) * 8.5 + (1 - t.glide) * 2 + (t.bonus - 1) * 3, Height: (t) => 3 + (1 - t.soar) * 6 + (1 - t.glide) * 2 + (1 - t.drag) * 6 + (t.spring - 1) * 4, Landings: (t) => 3 + (CLEAN - t.clean) * 60 + (t.keep - 1) * 12, Wind: (t) => 3 + (1 - t.wind) * 2.5, Rain: (t) => 3 + (1 - Math.min(2, t.soak)) + (1 - t.splash) * 1.3, Storms: (t) => 3 + (t.zap - ZAP) * 2.2 + (1 - t.reach) * 1.5 };
 const POWERS = {
   sundrop:  { name: 'Sundrop', say: '6 more seconds of daylight', col: '#ffb52e' },
   tailwind: { name: 'Tailwind', say: 'A rush of speed', col: '#38b6c9', secs: 2.6 },
@@ -125,7 +148,6 @@ const TUCKED = .1;           // how much of the wind a tucked bird feels
 const SOAK = 5, DRY = 4;     // seconds to get fully wet in the rain, and to dry off after it
 const HEAVY = .75;           // extra weight of fully wet wings
 const SPLASH = 3.6;           // how hard a puddle drags on a diving bird
-const ZAP = .32;             // speed kept after flying into a thundercloud
 
 /* ================= helpers ================= */
 const TAU = Math.PI * 2, $ = (id) => document.getElementById(id);
@@ -213,32 +235,32 @@ function wing(c, near, w, p) {
   const s = flat(S), m = flat(W), t = flat(add(W, dir(o2, hand), w.hand * L * .8)); c.strokeStyle = cover; c.lineWidth = w.wide * 1.3; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(...s); c.lineTo(...m); c.lineTo(...t); c.stroke();
 }
 const BIRDS = {
-  pip: { name: 'Pip', kind: 'Robin', beat: 1.25,
+  pip: { name: 'Pip', kind: 'Robin', about: "Small and tough. Slips past storm clouds and shrugs off rough landings.", beat: 1.25,
     wing: { x: 5, y: -3, arm: 13, hand: 9, long: 21, short: 17, wide: 5, quills: 5, cols: ['#8c6a48', '#74543a', '#533a2b'], far: ['#634830', '#573f2b', '#432f23'] },
     back(c, p) { for (const i of [-1, 0, 1]) leaf(c, -15, -1, -38, -5 + i * 4 + p.sway, 4, i ? '#533a2b' : '#74543a'); line(c, '#4a3020', 2, -4, 14, -11, 20 - p.fold * 3, -17, 18 - p.fold * 4); },
     body(c, p) {
       oval(c, 0, 0, 22, 18, '#8c6a48'); oval(c, 9, -7, 14, 13, '#8c6a48'); shape(c, '#fff1dc', 'M-16 8Q-4 21 12 13Q4 4-16 8z'); shape(c, '#f2672c', 'M23-6Q25 12 9 15Q-2 13 0 3Q3-3 8-5Q9-14 17-14Q23-13 23-6z');
       leaf(c, 6, -17, -3, -25 + p.sway * .4, 2.6, '#8c6a48'); leaf(c, 8, -18, 3, -27 + p.sway * .4, 2.4, '#74543a'); shape(c, '#3c2c28', 'M22-9L32-5L22-2z'); eye(c, 15, -8, 3.6, p); } },
-  biscuit: { name: 'Biscuit', kind: 'Puffin', beat: 1.5,
+  biscuit: { name: 'Biscuit', kind: 'Puffin', about: "Waterproof. Rain and puddles hardly matter.", beat: 1.5,
     wing: { x: 4, y: -2, arm: 12, hand: 9, long: 18, short: 13, wide: 4.6, quills: 5, cols: ['#2b2c40', '#23243a', '#181929'], far: ['#1d1e30', '#191a2b', '#131421'] },
     back(c, p) { for (const i of [-1, 1]) leaf(c, -16, 0, -30, i * 3 + p.sway * .6, 4, '#181929'); for (const i of [0, 5]) { line(c, '#f07a22', 2.6, -9, 12, -18, 13 + i * .5, -25, 11 + i + p.sway); shape(c, '#f07a22', i ? 'M-23 13L-34 13L-31 20z' : 'M-23 9L-34 7L-32 14z'); } },
     body(c, p) {
       oval(c, 0, 0, 22, 17, '#23243a'); shape(c, '#fffaf0', 'M20 4Q14 19-4 17Q-17 14-19 5Q-4 10 6 1Q14-3 20 4z'); oval(c, 11, -10, 13, 12.5, '#23243a'); oval(c, 14, -9, 9.5, 9, '#fffaf0');
       shape(c, '#5b6c8f', 'M21-17Q26-17 28-13L28-3Q25 0 21-1z'); shape(c, '#ffd04a', 'M27-15L30-13L30-3L27-2z'); shape(c, '#f0552b', 'M29.500-14Q40-12 42-4Q36-2 29.500-2.500z'); line(c, '#8f2c1c', 1.4, 30, -7, 41, -4.5);
       shape(c, '#f0552b', 'M13-15L17-9L10-8z'); eye(c, 14, -9.5, 2.9, p); } },
-  mabel: { name: 'Mabel', kind: 'Barn owl', beat: .8,
+  mabel: { name: 'Mabel', kind: 'Barn owl', about: "Glides high and far in calm skies, but hates wind and rain.", beat: .8,
     wing: { x: 3, y: -3, arm: 17, hand: 13, long: 23, short: 21, wide: 6.2, quills: 6, cols: ['#d99a4e', '#e9bd7c', '#f6e2bd'], far: ['#a8713a', '#b98c55', '#c9ae82'] },
     back(c, p) { for (const i of [-1, 0, 1]) leaf(c, -13, 3, -30, 4 + i * 5 + p.sway * .7, 5.5, i ? '#c58543' : '#e9bd7c'); for (const i of [0, 4]) line(c, '#e0b98a', 2.6, -6, 14, -13, 19, -19 - i, 17 + p.sway * .5); },
     body(c, p) {
       oval(c, -1, 1, 20, 18, '#d99a4e'); shape(c, '#fff6e4', 'M18 4Q14 20-2 19Q-14 17-16 9Q-4 12 4 3z'); for (const [x, y] of [[-3, 13], [4, 11], [9, 15], [2, 16.5]]) oval(c, x, y, 1, 1.4, '#a8713a');
       oval(c, 9, -8, 16, 15, '#c98640'); shape(c, '#fff6e4', 'M12-16Q16-22 22-18Q28-12 23-2Q18 6 13 7Q4 4 0-3Q-4-13 3-18Q9-21 12-16z'); eye(c, 6, -8.5, 4, p, '#2a1c2c'); eye(c, 18.5, -8.5, 3.6, p, '#2a1c2c'); shape(c, '#e79aa0', 'M11-6L15-6L13.500 3z'); } },
-  mango: { name: 'Mango', kind: 'Macaw', beat: 1,
+  mango: { name: 'Mango', kind: 'Macaw', about: "The fastest bird, but wind and rain cause trouble.", beat: 1,
     wing: { x: 5, y: -3, arm: 15, hand: 11, long: 25, short: 18, wide: 5, quills: 6, cols: ['#e03a2e', '#ffc531', '#1f74c9'], far: ['#a62a26', '#c9942a', '#175696'] },
     back(c, p) { const s = p.sway; leaf(c, -12, 0, -66, 2 + s * 2.2, 4, '#1f74c9'); leaf(c, -12, 1, -58, 6 + s * 1.9, 4, '#e03a2e'); leaf(c, -12, -1, -50, -2 + s * 1.6, 3.6, '#ffc531'); leaf(c, -10, 0, -38, 2 + s, 5, '#b52a25'); line(c, '#4d4a55', 2.6, -5, 12, -12, 17, -18, 15); },
     body(c, p) {
       oval(c, 0, 0, 22, 14.5, '#e03a2e', .08); oval(c, 13, -9, 12.5, 12, '#e03a2e'); shape(c, '#b52a25', 'M-18 5Q-4 18 13 11Q0 9-18 5z'); shape(c, '#fff4e6', 'M12-14Q21-16 24-10L22-2Q14 0 11-6z'); for (const y of [-5, -2.7]) line(c, '#e0897c', 1, 13, y, 19, y + .6);
       shape(c, '#26222f', 'M22-6Q28-6 27-1Q24 3 20 0z'); shape(c, '#3a3444', 'M21-14Q34-15 33-2Q32 2 30 3Q30-4 22-5z'); eye(c, 16, -10, 3, p); } },
-  gus: { name: 'Gus', kind: 'Pelican', beat: .75,
+  gus: { name: 'Gus', kind: 'Pelican', about: "Big and heavy. Pushes straight through wind, but storms hit hard.", beat: .75,
     wing: { x: 2, y: -4, arm: 18, hand: 14, long: 23, short: 18, wide: 5.6, quills: 6, cols: ['#fffdf5', '#efe6d6', '#33344a'], far: ['#cfc7bd', '#bdb5ad', '#26273a'] },
     back(c, p) { for (const i of [-1, 0, 1]) leaf(c, -17, 0, -31, i * 4 + p.sway * .6, 4.5, '#efe6d6'); for (const i of [0, 4]) line(c, '#e88b3a', 2.8, -8, 13, -16, 16 + i * .5, -25, 14 + i + p.sway); },
     body(c, p) {
@@ -246,7 +268,7 @@ const BIRDS = {
       oval(c, -2, 1, 23, 16.5, '#fffdf5'); line(c, '#fffdf5', 13, 10, 0, 22, 0, 14 + n, -14 + n); oval(c, 15 + n, -14 + n, 9.5, 9, '#fffdf5'); shape(c, '#e4dccd', 'M-22 6Q-6 21 14 11Q-2 13-22 6z');
       for (const i of [0, 1, 2]) leaf(c, 9 + n, -20 + n, -1 + n - i * 2, -25 + n + i * 4 + p.sway * .5, 2.2, '#ffcf5a');
       c.save(); c.translate(n, n); c.fillStyle = '#f3a03c'; c.beginPath(); c.moveTo(19, -11); c.bezierCurveTo(22, bag, 36, bag, 54, -5); c.lineTo(20, -13); c.fill(); shape(c, '#ffc65c', 'M19-17Q40-13 57-5Q55-2 52-4.500Q36-9 19-10z'); eye(c, 16, -15.5, 2.8, p); c.restore(); } },
-  florence: { name: 'Florence', kind: 'Flamingo', beat: .95,
+  florence: { name: 'Florence', kind: 'Flamingo', about: "Springs off the hills and gets the most from a perfect volley.", beat: .95,
     wing: { x: 3, y: -4, arm: 16, hand: 12, long: 21, short: 17, wide: 5.2, quills: 6, cols: ['#ff8aa6', '#f7617f', '#2d2438'], far: ['#d4627f', '#c24a69', '#221b2c'] },
     back(c, p) { for (const i of [0, 4]) { line(c, '#e8627e', 2.6, -10, 7 + i, -30, 9 + i + p.sway, -52, 5 + i + p.sway * 2.4); line(c, '#c24a69', 3.4, -52, 5 + i + p.sway * 2.4, -59, 6 + i + p.sway * 2.8); } for (const i of [-1, 0, 1]) leaf(c, -14, 0, -28, i * 4 + p.sway * .5, 4.5, i ? '#f7617f' : '#ff8aa6'); },
     body(c, p) {
@@ -304,7 +326,7 @@ function buildWeather(r) {
   storms.sort((a, b) => a.x - b.x);
 }
 const zoneAt = (x) => zones.find((z) => x >= z.x0 && x < z.x1), puddleAt = (x) => puddles.find((q) => x >= q.a && x <= q.b);
-const inCloud = (c, x, y) => ((x - c.x) / 125) ** 2 + ((y - c.y) / 62) ** 2 < 1;
+const inCloud = (c, x, y) => ((x - c.x) / 125) ** 2 + ((y - c.y) / 62) ** 2 < TRAITS[save.bird].reach ** 2;
 const landAt = (x) => clamp(Math.floor(x / route.len * 3), 0, 2);
 
 /* ================= the flight ================= */
@@ -317,20 +339,20 @@ const spray = (x, y, n, col, push = 150, kind = 'dot') => { if (calm.matches) n 
 
 // The computer pilot: flies behind the menu, and plays the test flights
 function pilot(blind = false) { // blind: ignores the weather
-  const b = bird, z = blind ? null : zoneAt(b.x), dive = () => { let { x, y, vx, vy } = b; for (let i = 0; i < 90; i++) { vy += G_DIVE / 60; x += vx / 60; y += vy / 60; if (y >= ground(x)) return { x, s: slope(x), fit: (vx + vy * slope(x)) / Math.hypot(vx, vy) / Math.hypot(1, slope(x)) }; } return null; };
+  const own = TRAITS[save.bird], b = bird, z = blind ? null : zoneAt(b.x), dive = () => { let { x, y, vx, vy } = b; for (let i = 0; i < 90; i++) { vy += G_DIVE * own.dive / 60; x += vx / 60; y += vy / 60; if (y >= ground(x)) return { x, s: slope(x), fit: (vx + vy * slope(x)) / Math.hypot(vx, vy) / Math.hypot(1, slope(x)) }; } return null; };
   if (b.air < .05) return slope(b.x) > .06 && (blind || !puddles.some((q) => q.b > b.x && q.a < b.x + b.vx * .16 + 20));
-  const d = dive(); if (!d) return false; if (d.s > .15 && d.fit > CLEAN && (blind || !puddleAt(d.x))) return true; if (blind) return false;
-  for (const c of storms) if (!c.hit && c.x > b.x - 100 && c.x < b.x + 1500) { let { x, y, vx, vy } = b; for (let i = 0; i < 70 && y < ground(x); i++) { vy += G_SOAR * (1 + HEAVY * b.wet) / 60; x += vx / 60; y += vy / 60; if (inCloud(c, x, y - BODY)) return b.y > c.y - 60 || d.s > 0; } }
+  const d = dive(); if (!d) return false; if (d.s > .15 && d.fit > own.clean && (blind || !puddleAt(d.x))) return true; if (blind) return false;
+  for (const c of storms) if (!c.hit && c.x > b.x - 100 && c.x < b.x + 1500) { let { x, y, vx, vy } = b; for (let i = 0; i < 70 && y < ground(x); i++) { vy += G_SOAR * own.soar * (1 + HEAVY * b.wet) / 60; x += vx / 60; y += vy / 60; if (inCloud(c, x, y - BODY)) return b.y > c.y - 60 || d.s > 0; } }
   return !!z && z.kind === 'head' && d.s > .02 && !puddleAt(d.x);
 }
 function hurt(text, sub) { hits++; combo = 0; bird.ready = false; if (state === 'fly') say(text, sub, '#a9c8ff'); }
 function weather(dt) {
-  const b = bird, z = zoneAt(b.x), w = z && WEATHER[z.kind], safe = cushion > 0;
+  const own = TRAITS[save.bird], b = bird, z = zoneAt(b.x), w = z && WEATHER[z.kind], safe = cushion > 0;
   if (z && !z.told && state === 'fly') { const known = zones.some((q) => q.told && q.kind === z.kind); z.told = true; if (!known) say(w.name, w.say, w.col); }
-  if (w && w.push && !(safe && w.push < 0)) { const open = b.air > .05 ? clamp((ground(b.x) - b.y) / 170, .3, 1) : .2, f = w.push * open * (b.dive ? TUCKED : 1); if (f > 0 ? b.vx < 1250 : b.vx > 240) b.vx += f * dt; } // hills give shelter near the ground
-  b.wet = clamp(b.wet + (w && w.wet && !safe ? dt / SOAK : -dt / DRY), 0, 1);
-  const q = b.air < .05 && puddleAt(b.x); if (q) { if (!calm.matches && Math.random() < .35) spray(b.x, q.y, 1, '#bfe4ff', 170); if (b.dive && !safe) { const k = b.speed > 320 ? 1 - SPLASH * dt : 1; b.vx *= k; b.vy *= k; if (!q.hit) { q.hit = true; hurt('Splash', 'Let go before the puddle'); spray(b.x, q.y, 22, '#bfe4ff', 330); if (state === 'fly') puff(500, .5, .45, .5); } } else if (!q.hit && !q.skim) { q.skim = true; if (state === 'fly') puff(1800, .12, .3, .6); } }
-  for (const c of storms) if (!c.hit && Math.abs(c.x - b.x) < 140 && inCloud(c, b.x, b.y - BODY)) { c.hit = true; if (safe) { cushion = 0; if (state === 'fly') say('Saved', 'The cushion took the shock', '#a98be0'); continue; } b.vx *= ZAP; b.vy *= ZAP; b.stun = .7; tail = 0; hurt('Zapped', 'Dive sooner to pass under the clouds'); spray(b.x, b.y - BODY, 18, '#fff2a0', 320, 'star'); flash = calm.matches ? 0 : .5; if (!calm.matches) shake = 9; if (state === 'fly') { puff(140, .9, .9, .5); pluck(90, .2, .3, 'sawtooth'); } }
+  if (w && w.push && !(safe && w.push < 0)) { const open = b.air > .05 ? clamp((ground(b.x) - b.y) / 170, .3, 1) : .2, f = w.push * own.wind * open * (b.dive ? TUCKED : 1); if (f > 0 ? b.vx < 1250 : b.vx > 240) b.vx += f * dt; } // hills give shelter near the ground
+  b.wet = clamp(b.wet + (w && w.wet && !safe ? dt * own.soak / SOAK : -dt / DRY), 0, 1);
+  const q = b.air < .05 && puddleAt(b.x); if (q) { if (!calm.matches && Math.random() < .35) spray(b.x, q.y, 1, '#bfe4ff', 170); if (b.dive && !safe) { const k = b.speed > 320 ? 1 - SPLASH * own.splash * dt : 1; b.vx *= k; b.vy *= k; if (!q.hit) { q.hit = true; hurt('Splash', 'Let go before the puddle'); spray(b.x, q.y, 22, '#bfe4ff', 330); if (state === 'fly') puff(500, .5, .45, .5); } } else if (!q.hit && !q.skim) { q.skim = true; if (state === 'fly') puff(1800, .12, .3, .6); } }
+  for (const c of storms) if (!c.hit && Math.abs(c.x - b.x) < 140 && inCloud(c, b.x, b.y - BODY)) { c.hit = true; if (safe) { cushion = 0; if (state === 'fly') say('Saved', 'The cushion took the shock', '#a98be0'); continue; } b.vx *= own.zap; b.vy *= own.zap; b.stun = .7; tail = 0; hurt('Zapped', 'Dive sooner to pass under the clouds'); spray(b.x, b.y - BODY, 18, '#fff2a0', 320, 'star'); flash = calm.matches ? 0 : .5; if (!calm.matches) shake = 9; if (state === 'fly') { puff(140, .9, .9, .5); pluck(90, .2, .3, 'sawtooth'); } }
   if (b.stun > 0) b.stun -= dt;
 }
 function grab(t) {
@@ -345,28 +367,28 @@ function grab(t) {
 }
 function volley() {
   const b = bird; if (b.wet > .25) spray(b.x, b.y - BODY, 16, '#bfe4ff', 300); const wasWet = b.wet > .25; b.wet = 0; combo++; volleys++; bestCombo = Math.max(bestCombo, combo); b.ready = false;
-  const v = Math.hypot(b.vx, b.vy), k = 1 + VOLLEY.gain + Math.min(combo, 6) * VOLLEY.perCombo + VOLLEY.plus / v; b.vx *= k; b.vy *= k;
+  const v = Math.hypot(b.vx, b.vy), k = 1 + (VOLLEY.gain + Math.min(combo, 6) * VOLLEY.perCombo + VOLLEY.plus / v) * TRAITS[save.bird].bonus; b.vx *= k; b.vy *= k;
   b.pose.joy = true; b.cheer = .7; spray(b.x, b.y, 14, '#ffd766', 240, 'star'); if (state !== 'fly') return;
   if (save.volleys < 999) save.volleys++;
   say('Perfect volley', wasWet ? 'Wings shaken dry' : combo > 1 ? `${combo} in a row` : 'Speed bonus', '#ffd766'); [0, 2, 4].forEach((n, i) => pluck(note(4 + Math.min(combo, 8) + n), .13, .6, 'triangle', i * .05)); puff(900, .18, .35);
 }
 function step(dt = STEP) {
-  const b = bird, flying = state === 'fly' || state === 'menu';
+  const own = TRAITS[save.bird], b = bird, flying = state === 'fly' || state === 'menu';
   if (state === 'home') return roost(dt);
   if (state === 'fly') { day += dt; if (day < 0) day = 0; if (day >= route.day) { nightfall(); } }
   b.dive = flying && (state === 'menu' ? pilot() : holding) && b.stun <= 0; if (flying) weather(dt);
   if (b.dive) { b.dived = true; if (b.air || slope(b.x) > .08) b.charge = Math.min(1, b.charge + dt / SPRING.fill); }
-  b.vy += (b.dive ? G_DIVE : G_SOAR * (1 + HEAVY * b.wet)) * dt;
-  let v = Math.hypot(b.vx, b.vy), k = 1 - DRAG * v * dt * (b.dive ? .7 : 1);
+  b.vy += (b.dive ? G_DIVE * own.dive : G_SOAR * own.soar * (1 + HEAVY * b.wet)) * dt;
+  let v = Math.hypot(b.vx, b.vy), k = 1 - DRAG * own.drag * v * dt * (b.dive ? .7 : own.glide);
   if (tail > 0) { tail -= dt; if (v < 1150) k += 1.1 * dt; } if (cushion > 0) cushion -= dt; if (b.cheer > 0) { b.cheer -= dt; if (b.cheer <= 0) b.pose.joy = false; }
   if (state === 'night') k -= (b.air ? .5 : 2.4) * dt;
-  if (v * k > FASTEST) k = FASTEST / v; b.vx *= k; b.vy *= k; if (flying && b.vx < 110) b.vx = 110;
+  if (v * k > FASTEST * own.top) k = FASTEST * own.top / v; b.vx *= k; b.vy *= k; if (flying && b.vx < 110) b.vx = 110;
   b.x += b.vx * dt; b.y += b.vy * dt;
   const g = ground(b.x);
   if (b.y >= g) {
     const s = slope(b.x), n = Math.hypot(1, s), tx = 1 / n, ty = s / n; v = Math.hypot(b.vx, b.vy); let along = b.vx * tx + b.vy * ty; const fit = v ? along / v : 1;
     if (b.air > .14) { // a real landing, not a skip
-      const good = s > .1 && (fit > CLEAN || cushion > 0) && b.dived; along = Math.max(along, v * (cushion > 0 ? .97 : KEEP));
+      const good = s > .1 && (fit > own.clean || cushion > 0) && b.dived; along = Math.max(along, v * (cushion > 0 ? .97 : KEEP * own.keep));
       b.ready = good; if (!good) { if (s < .02 && fit < .8) { b.pose.squash = 1; if (state === 'fly') puff(180, .4, .2); if (!calm.matches) shake = Math.min(7, v / 130); } combo = 0; } else if (state === 'fly') puff(1300, .14, .3, .6);
       spray(b.x, g, good ? 5 : 11, route.lands[landAt(b.x)].turf, good ? 130 : 210); longest = Math.max(longest, b.x - b.took); b.dived = b.dive;
     }
@@ -374,7 +396,7 @@ function step(dt = STEP) {
     b.vx = tx * along; b.vy = ty * along; b.y = g; b.air = 0; b.nx = lerp(b.nx, ty, .2); b.ny = lerp(b.ny, -tx, .2);
     if (s < -.02 && b.air === 0 && Math.abs(slope(b.x + 6)) < .02) { b.ready = false; combo = 0; b.charge = 0; } // rolled over a crest without taking off
     // Letting go after a dive springs the bird off the next uphill, at its steepest part or as soon after as you let go
-    if (flying && !b.dive && b.charge > 0 && s < -.14 && slope(b.x + 5) >= s) { b.took = b.x; b.lift = s; b.vy -= lerp(SPRING.least, SPRING.most, b.charge) * (1 - b.wet * .3) * clamp(along / 420, .5, 1); b.charge = 0; b.y -= 1; b.air = dt; if (state === 'fly') puff(700, .12, .22); }
+    if (flying && !b.dive && b.charge > 0 && s < -.14 && slope(b.x + 5) >= s) { b.took = b.x; b.lift = s; b.vy -= lerp(SPRING.least, SPRING.most, b.charge) * own.spring * (1 - b.wet * .3) * clamp(along / 420, .5, 1); b.charge = 0; b.y -= 1; b.air = dt; if (state === 'fly') puff(700, .12, .22); }
   } else {
     if (b.air === 0) { b.took = b.x; b.lift = slope(b.x); }
     const was = b.air; b.air += dt; if (b.ready && was < .05 && b.air >= .05 && b.lift < -.12) volley(); if (b.air > .14 && was <= .14) b.dived = b.dive;
@@ -397,7 +419,7 @@ function nightfall() { state = 'night'; after = 0; holding = false; bird.pose.jo
 const sunsFor = (secs) => secs / route.day > .28 ? 3 : secs / route.day > .13 ? 2 : 1;
 const sunIcon = (on) => `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="${on ? '#d8432b' : '#d8c39a'}" stroke-width="4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M20 3v3" transform="rotate(${a} 20 20)"/>`).join('')}</g><circle cx="20" cy="20" r="10" fill="${on ? '#ffb52e' : '#ead6ac'}"/></svg>`;
 function finish(won) {
-  state = 'done'; const old = save.best[route.id]; wonBest = won && (!old || left > old.left); if (wonBest) save.best[route.id] = { left: Math.round(left * 10) / 10, suns: sunsFor(left) }; keep(); menuText();
+  state = 'done'; const old = save.best[route.id]; wonBest = won && (!old || left > old.left); if (wonBest) save.best[route.id] = { left: Math.round(left * 10) / 10, suns: sunsFor(left), bird: save.bird }; keep(); menuText();
   const who = BIRDS[save.bird].name, n = sunsFor(left), nx = ROUTES[ROUTES.indexOf(route) + 1], row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`, far = Math.min(99, Math.floor(bird.x / route.end * 100));
   $('card').innerHTML = (won ? `<h2>Home before dark</h2><div class="suns" role="img" aria-label="${n} of 3 suns">${[1, 2, 3].map((i) => sunIcon(i <= n)).join('')}</div><p>${who} reached the nest with ${clock(left)} of daylight left.${wonBest && old ? ' Your best yet on this route.' : ''}</p>` : `<h2>The sun has set</h2><p>${who} got ${far}% of the way across ${route.name} and has settled down for the night. ${route.weather ? 'Watch the coloured stretches on the day ticket to see what weather is coming.' : 'Dive on the downhills and let go on the uphills to go faster.'}</p>`)
     + `<table>${row('Perfect volleys', volleys)}${row('Most in a row', bestCombo)}${row('Longest flight', Math.round(longest / 20) + ' m')}${row('Cherries', cherries)}${route.weather ? row('Splashes and zaps', hits) : ''}</table><div class="acts">${won && nx ? `<button class="go" id="cNext">Next route</button><button class="plain" id="cAgain">Fly again</button>` : `<button class="go" id="cAgain">Fly again</button>`}<button class="plain" id="cMenu">Birds and routes</button></div>`;
@@ -558,8 +580,9 @@ for (const [id, b] of Object.entries(BIRDS)) { const el = document.createElement
 for (const r of ROUTES) { const el = document.createElement('button'); el.dataset.route = r.id; el.onclick = () => { save.route = r.id; keep(); reset(); menuText(); }; $('routes').append(el); }
 if (!BIRDS[save.bird]) save.bird = 'pip'; if (!ROUTES.some((r) => r.id === save.route)) save.route = 'barley';
 function menuText() {
+  const who = BIRDS[save.bird], t = TRAITS[save.bird]; $('about').firstChild.textContent = who.about; $('about').lastChild.replaceChildren(...Object.entries(RATINGS).map(([name, f]) => { const n = clamp(Math.round(f(t)), 1, 5), li = document.createElement('li'), bar = document.createElement('i'); li.setAttribute('aria-label', `${name}: ${n} out of 5`); for (let i = 0; i < 5; i++) { const b = document.createElement('b'); if (i < n) b.className = 'on'; bar.append(b); } li.append(name, bar); return li; }));
   for (const p of previews) p.el.setAttribute('aria-pressed', p.id === save.bird);
-  for (const el of $('routes').children) { const r = ROUTES.find((q) => q.id === el.dataset.route), b = save.best[r.id]; el.setAttribute('aria-pressed', r.id === save.route); el.textContent = r.name; const k = document.createElement('small'); k.textContent = b ? `Best: ${clock(b.left)} to spare, ${b.suns} of 3 suns` : r.note; el.append(k); }
+  for (const el of $('routes').children) { const r = ROUTES.find((q) => q.id === el.dataset.route), b = save.best[r.id]; el.setAttribute('aria-pressed', r.id === save.route); el.textContent = r.name; const k = document.createElement('small'); k.textContent = b ? BIRDS[b.bird] ? `Best: ${clock(b.left)} with ${BIRDS[b.bird].name}` : `Best: ${clock(b.left)} to spare` : r.note; el.append(k); }
 }
 function showBirds(dt, now) {
   for (const p of previews) { const w = p.c.clientWidth, h = p.c.clientHeight; if (!w) continue; if (p.c.width !== Math.round(w * D) || p.c.height !== Math.round(h * D)) { p.c.width = Math.round(w * D); p.c.height = Math.round(h * D); }

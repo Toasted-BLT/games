@@ -49,6 +49,8 @@ Each bird model is drawn facing right around the middle of its body. The wings h
 | How floaty or heavy flight feels | `G_SOAR` and `G_DIVE` |
 | How hard the bird springs off an uphill | `SPRING` |
 | Speed kept after a clumsy landing | `KEEP` |
+| How a bird flies | `TRAITS`. Its menu sentence is `about` in `BIRDS` |
+| The bars in the menu | `RATINGS` |
 | Weather strength | `WEATHER` (`push`), `TUCKED`, `SOAK`, `DRY`, `HEAVY`, `SPLASH`, `ZAP` |
 | Which weather a route has | `weather` and `puddles` in `ROUTES` |
 | How long weather lasts, and where clouds hang | `buildWeather` |
@@ -62,7 +64,7 @@ Each bird model is drawn facing right around the middle of its body. The wings h
 | Time left needed for two or three suns | `sunsFor` |
 | Sky colours through the day | `SKY` |
 
-To add a bird: add an entry to `BIRDS` with wing sizes and colours, a `back` (tail and legs) and a `body`. It appears in the menu by itself.
+To add a bird: add an entry to `TRAITS`, and one to `BIRDS` with an `about` sentence, wing sizes and colours, a `back` (tail and legs) and a `body`. It appears in the menu by itself.
 
 ## Decisions
 
@@ -71,7 +73,9 @@ To add a bird: add an entry to `BIRDS` with wing sizes and colours, a `back` (ta
 - **The first three routes stay calm,** so beginners can learn and old best times stay fair. Weather has its own random numbers, so changing it never moves the hills.
 - **A puddle can't slow a bird below 320,** so nobody ends up crawling again.
 - **Thunderclouds show a badge at the edge of the screen before they appear,** because a phone can't show far enough ahead at full speed.
-- **The birds only look different.** The owner asked for this. `beat` and the wing sizes change the animation, never the physics.
+- **Each bird flies differently, and none is best at everything.** The birds first only looked different; the owner then asked for variety with balance. Each has one route that suits it: Mabel Barley Downs, Florence Violet Steps (Mango matches Florence there), Mango Copper Coast, Gus Whistling Ridge, Biscuit Puddle Fen, Pip Thunder Tops. Every bird can still win every route.
+- **Traits were set by measuring, not guessing.** Some surprises: easy landings and low drag are very strong, while extra height or spring alone costs time. After changing a trait, run `birds.mjs`.
+- **The menu bars are worked out from the traits** (`RATINGS`), so they can't go out of date. The players aren't told which route suits which bird; finding out is part of the fun.
 - **The hills are the same every time.** Each route has a fixed `seed`, so players can learn it and best times are fair. Changing the seed or the order of random calls in `buildRoute` changes the route.
 - **The sun in the sky is the clock.** The ticket at the top shows the same thing: if the bird is ahead of the sun, it is on time.
 - **Cherries and sundrops give daylight, not points,** so everything collected helps with the one goal.
@@ -83,7 +87,7 @@ To add a bird: add an entry to `BIRDS` with wing sizes and colours, a `back` (ta
 
 ## Saved data
 
-In localStorage: `sds-save`, holding the bird, route, sound choice, volleys flown (for the hints) and the best result for each route. Keep the name and the route and bird ids, or convert old saves.
+In localStorage: `sds-save`, holding the bird, route, sound choice, volleys flown (for the hints) and the best result for each route with the bird that flew it (results from before the birds differed have no bird). Keep the name and the route and bird ids, or convert old saves.
 
 ## How to test
 
@@ -98,8 +102,9 @@ These need Node.js and Playwright with its Chromium browser. Run them from the `
 
 | Command | What it does |
 |---|---|
-| `node tests/run.mjs sundown-swoop` | Runs all three below, in under a minute |
-| `node sundown-swoop/tests/balance.mjs` | Six kinds of computer player fly every route. Skilled ones must win; never diving and always holding must lose. Then many flights with and without reacting to the weather |
+| `node tests/run.mjs sundown-swoop` | Runs all four below, in under a minute |
+| `node sundown-swoop/tests/balance.mjs` | Six kinds of computer player fly every route with an ordinary bird. Skilled ones must win; never diving and always holding must lose. Then many flights with and without reacting to the weather |
+| `node sundown-swoop/tests/birds.mjs` | Every bird flies every route many times, skilled and clumsy. No bird may dominate, and what the menu says about them must be true |
 | `node sundown-swoop/tests/opening.mjs` | A clumsy beginner flies the first hills 30 times per route, and must be in the air more than half the time |
 | `node sundown-swoop/tests/play.mjs` | Menus, all six birds, mouse, keyboard, touch, power-ups, volleys, pausing, winning, losing and saving |
 
@@ -107,7 +112,8 @@ The tests load a copy of the page with one extra line that lets them look inside
 
 ## Known limits
 
-- The day lengths were set using computer players. Real people may find them too easy or too hard.
+- On rainy routes a clumsy player does much better with Biscuit than with any other bird.
+- The day lengths and the birds' balance were set using computer players. Real people may find them too easy or too hard.
 - Sound, touch and smoothness had not been tried on a real phone when these notes were written, only at phone size in a desktop browser.
 - `cover.jpg` is a screenshot, so it doesn't update when the game changes.
 
@@ -122,3 +128,4 @@ The tests load a copy of the page with one extra line that lets them look inside
 - **2026-12-24:** First version.
 - **2026-12-24:** Easier to get flying: letting go on an uphill springs the bird off it, the first hills are faster and even, clumsy landings cost less speed, and the hints come a little earlier. Days are slightly shorter to match.
 - **2026-12-24:** Added three routes with weather: Whistling Ridge (wind), Puddle Fen (rain and puddles) and Thunder Tops (storms).
+- **2026-12-26:** Gave each bird its own strengths and weaknesses, shown as bars in the menu. Best times now remember the bird.

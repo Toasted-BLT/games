@@ -2,7 +2,7 @@
 // browser, so the tests can look inside. The game's own file isn't touched.
 import { readFile } from 'node:fs/promises';
 const PEEPHOLE = `
-window.sds = { BIRDS, ROUTES, POWERS, STEP, step, pilot, ground, slope, begin, reset, grab, save, drawBird, newPose, animate,
+window.sds = { BIRDS, TRAITS, EVEN, ROUTES, POWERS, STEP, step, pilot, ground, slope, begin, reset, grab, save, drawBird, newPose, animate,
   get bird() { return bird; }, get pts() { return pts; }, get things() { return things; }, get route() { return route; }, get state() { return state; }, get paused() { return paused; }, get day() { return day; }, get left() { return left; }, get combo() { return combo; }, get volleys() { return volleys; }, get cherries() { return cherries; }, get tail() { return tail; }, get cushion() { return cushion; }, get holding() { return holding; }, get longest() { return longest; }, get zones() { return zones; }, get puddles() { return puddles; }, get storms() { return storms; }, get hits() { return hits; }, WEATHER,
   set(o) { if ('holding' in o) holding = o.holding; if ('day' in o) day = o.day; if ('state' in o) state = o.state; if ('cushion' in o) cushion = o.cushion; } };
 `;

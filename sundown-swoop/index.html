@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .low{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch}
 #routes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #routes button{background:none;border-radius:14px;padding:8px 12px;text-align:left;min-height:56px;line-height:1.15}
-#routes small{display:block;font-size:15px;font-weight:500}
+#routes small,#routes em{display:block;font-size:15px;font-weight:500}#routes em{font-style:normal;font-weight:800}
 .go{background:var(--red);color:#fff;font-size:26px;border-radius:14px;padding:0 38px;min-height:56px}
 .go:hover{background:#b93520}
 .plain{background:none;border-radius:14px;min-height:52px;padding:0 16px;text-decoration:underline;text-underline-offset:4px}
@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 @media(max-width:640px){
  #birds{grid-template-columns:repeat(3,1fr);gap:4px}#birds canvas{height:66px}
  .low{grid-template-columns:1fr}.go{position:sticky;bottom:0}.sheet{padding:12px;gap:10px}
- #routes{gap:4px}#routes button{padding:6px 8px}#routes small{font-size:14px}#birds button{padding-bottom:5px}#birds canvas{height:58px}#about{grid-template-columns:minmax(0,1fr);padding:7px 2px}#about ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;font-size:14px}#about p{min-height:2.4em;font-size:16px}#about i{gap:2px}#about b{width:7px}#about li{gap:4px}
+ #routes{gap:4px}#routes button{padding:6px 8px}#routes small,#routes em{font-size:14px}#birds button{padding-bottom:5px}#birds canvas{height:58px}#about{grid-template-columns:minmax(0,1fr);padding:7px 2px}#about ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;font-size:14px}#about p{min-height:2.4em;font-size:16px}#about i{gap:2px}#about b{width:7px}#about li{gap:4px}
 }
 @media(max-height:480px){
  #menu{gap:8px}#menu h1{font-size:38px}#menu header p{display:none}#birds canvas{height:58px}.sheet{padding:10px;gap:8px}#birds canvas{height:42px}#about{padding:4px 2px}#about p{font-size:15px}#about ul{font-size:14px;gap:0 14px}#birds button{padding:2px 2px 4px}#routes button{min-height:44px;padding:3px 12px}.go{min-height:44px}
@@ -582,7 +582,7 @@ if (!BIRDS[save.bird]) save.bird = 'pip'; if (!ROUTES.some((r) => r.id === save.
 function menuText() {
   const who = BIRDS[save.bird], t = TRAITS[save.bird]; $('about').firstChild.textContent = who.about; $('about').lastChild.replaceChildren(...Object.entries(RATINGS).map(([name, f]) => { const n = clamp(Math.round(f(t)), 1, 5), li = document.createElement('li'), bar = document.createElement('i'); li.setAttribute('aria-label', `${name}: ${n} out of 5`); for (let i = 0; i < 5; i++) { const b = document.createElement('b'); if (i < n) b.className = 'on'; bar.append(b); } li.append(name, bar); return li; }));
   for (const p of previews) p.el.setAttribute('aria-pressed', p.id === save.bird);
-  for (const el of $('routes').children) { const r = ROUTES.find((q) => q.id === el.dataset.route), b = save.best[r.id]; el.setAttribute('aria-pressed', r.id === save.route); el.textContent = r.name; const k = document.createElement('small'); k.textContent = b ? BIRDS[b.bird] ? `Best: ${clock(b.left)} with ${BIRDS[b.bird].name}` : `Best: ${clock(b.left)} to spare` : r.note; el.append(k); }
+  for (const el of $('routes').children) { const r = ROUTES.find((q) => q.id === el.dataset.route), b = save.best[r.id]; el.setAttribute('aria-pressed', r.id === save.route); el.textContent = r.name; const line = (tag, text) => { const k = document.createElement(tag); k.textContent = text; el.append(k); }; line('small', r.note); if (b) line('em', `Best ${clock(b.left)}${BIRDS[b.bird] ? ` with ${BIRDS[b.bird].name}` : ''}`); }
 }
 function showBirds(dt, now) {
   for (const p of previews) { const w = p.c.clientWidth, h = p.c.clientHeight; if (!w) continue; if (p.c.width !== Math.round(w * D) || p.c.height !== Math.round(h * D)) { p.c.width = Math.round(w * D); p.c.height = Math.round(h * D); }

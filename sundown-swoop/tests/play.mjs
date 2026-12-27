@@ -16,6 +16,7 @@ await inBrowser([
     await autopilot(page, 120); const v = await get(page, 'volleys'); check('perfect volleys happen', v > 4, v); check('the route can be finished', (await page.textContent('#card h2')) === 'Home before dark'); check('the best time is kept', await page.evaluate(() => JSON.parse(localStorage['sds-save']).best.barley.left > 0));
     await page.click('#cNext'); check('Next route moves on', (await page.evaluate(() => sds.route.id)) === 'violet' && (await get(page, 'state')) === 'fly');
     await page.evaluate(() => { sds.set({ day: sds.route.day - .5 }); }); await pump(page, 1); check('sunset ends the flight', (await get(page, 'state')) === 'night'); await pump(page, 4); check('and says so', (await page.textContent('#card h2')) === 'The sun has set'); await page.click('#cMenu'); check('back to the menu', await page.isVisible('#birds'));
+    const barley = await page.textContent('[data-route=barley]'); check('a played route shows its description and its best time', barley.includes('Gentle hills') && /Best \d:\d\d with Florence/.test(barley), barley);
     await page.reload(); await page.waitForFunction(() => window.sds); check('bird and route are remembered', (await page.evaluate(() => sds.save.bird + sds.save.route)) === 'florenceviolet');
   } },
   { name: 'rules', view: DESKTOP, init, run: async (page, url) => {

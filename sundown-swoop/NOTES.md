@@ -129,3 +129,4 @@ The tests load a copy of the page with one extra line that lets them look inside
 - **2026-12-24:** Easier to get flying: letting go on an uphill springs the bird off it, the first hills are faster and even, clumsy landings cost less speed, and the hints come a little earlier. Days are slightly shorter to match.
 - **2026-12-24:** Added three routes with weather: Whistling Ridge (wind), Puddle Fen (rain and puddles) and Thunder Tops (storms).
 - **2026-12-26:** Gave each bird its own strengths and weaknesses, shown as bars in the menu. Best times now remember the bird.
+- **2026-12-27:** The menu shows a route's best time under its description instead of in place of it.

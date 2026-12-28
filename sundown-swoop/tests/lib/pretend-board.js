@@ -6,7 +6,7 @@ let my = { name: '', best: {} }; try { my = JSON.parse(localStorage.getItem(KEY)
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(my)); } catch { /* not kept */ } }, taken = (name) => Object.values(RIVALS).flat().some((q) => q.name.toLowerCase() === name.toLowerCase());
 const TAKEN = { error: 'Someone already has that name. Try another.' };
 window.sundownBoard = {
-  async load(route) { const mine = my.best[route], all = [...RIVALS[route]]; if (mine) all.push({ ...mine, name: my.name, me: true }); all.sort((a, b) => a.time - b.time); const at = all.findIndex((q) => q.me); return { rows: all.slice(0, 10), mine: at >= 10 ? { ...all[at], place: at + 1 } : null, fastest: all[0] }; },
+  async load(route) { const mine = my.best[route], all = [...(RIVALS[route] || [])]; if (mine) all.push({ ...mine, name: my.name, me: true }); all.sort((a, b) => a.time - b.time); const at = all.findIndex((q) => q.me); return { rows: all.slice(0, 10), mine: at >= 10 ? { ...all[at], place: at + 1 } : null, fastest: all[0] }; },
   async send(run, name) { if (taken(name)) return TAKEN; my.name = name; const old = my.best[run.route]; if (!old || run.time < old.time) my.best[run.route] = { bird: run.bird, time: run.time, track: [...run.track] }; keep(); return {}; },
   async rename(name) { if (taken(name)) return TAKEN; my.name = name; keep(); return {}; },
 };

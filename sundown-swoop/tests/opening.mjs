@@ -4,7 +4,7 @@ import { DESKTOP, check, inBrowser, report } from '../../tests/kit.mjs';
 import { init, open } from './lib/open.mjs';
 await inBrowser([{ name: 'opening', view: DESKTOP, init, run: async (page, url) => {
   await open(page, url); await page.evaluate(() => { sds.save.mute = true; sds.save.bird = 'pip'; sds.TRAITS.pip = { ...sds.EVEN }; }); // an ordinary bird: birds.mjs compares the real ones
-  const all = await page.evaluate(() => ['barley', 'violet', 'copper', 'whistle', 'puddle', 'thunder'].map((id) => {
+  const all = await page.evaluate(() => ['barley', 'violet', 'copper', 'whistle', 'puddle', 'thunder', 'wobble'].map((id) => {
     const o = { id, air: 0, flights: 0, volleys: 0, big: 0, sinceAir: 0, days: 0, left: 0 }, N = 30; let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let k = 0; k < N; k++) {
       S0: { const S = sds; S.save.route = id; S.begin(); const past = [], stop = S.pts[10].x; let lag = 24, air = 0, n = 0, top = 0, was = false, counted = false, grounded = 0, worst = 0;

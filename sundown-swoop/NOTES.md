@@ -16,10 +16,10 @@ The script is divided by comment headings:
 |---|---|
 | numbers to tune | Gravity, drag, volley bonus, `POWERS`, and `ROUTES` with their colours |
 | sound | `pluck`, `puff`, and `music`, which speeds up as volleys are chained |
-| the birds | `wing` (the jointed wing), `BIRDS` (the six models), `animate` (chooses the pose) |
+| the birds | `wing` (the jointed wing), `BIRDS` (the seven models), Nugget's `helmet`, `animate` (chooses the pose) |
 | the hills | `buildRoute`, `ground` (height at a point), `slope` |
-| the flight | `step` (all the physics), `grab`, `volley`, `pilot`, `roost`, `nightfall`, `finish` |
-| drawing the world | Camera, sky, hills, crops, trees, the bird, and the day ticket at the top |
+| the flight | `gravity` and `wobble` (Planet Wobble only), `step` (all the physics), `grab`, `volley`, `pilot`, `roost`, `nightfall`, `finish` |
+| drawing the world | Camera, sky, hills, crops, trees, Planet Wobble's own scenery (its own heading), the bird, and the day ticket at the top |
 | the shadow and the leaderboard | `rivalAt` and `shadow` (the fastest flight, replayed), `lead` (seconds ahead or behind), `post` and `showBoard` |
 | menu, controls | Choosing, mouse, touch and keyboard |
 
@@ -29,7 +29,7 @@ A **perfect volley** needs all of these: the bird was in the air, the player div
 
 **Taking off:** diving stores up a spring (`charge`). When the player lets go, the bird kicks off the next uphill at its steepest part, or straight away if they let go after that. Without this, only a fast bird could leave the ground.
 
-**Weather** is on the last three routes. It comes in stretches (`zones`) with calm gaps:
+**Weather** is on Whistling Ridge, Puddle Fen and Thunder Tops. It comes in stretches (`zones`) with calm gaps:
 
 | Weather | What it does | What the player should do |
 |---|---|---|
@@ -40,6 +40,21 @@ A **perfect volley** needs all of these: the bird was in the air, the player div
 | Thunderclouds | Take away most of the speed, and the dive for a moment | Dive sooner to pass under, or go over |
 
 The cloud cushion protects from all of it, but one thundercloud uses it up. The day ticket shows the coming weather as coloured stretches.
+
+**Planet Wobble** is the space route (`space: true` in `ROUTES`). It has no weather. In its place:
+
+| Thing | What it does | What the player should do |
+|---|---|---|
+| Gravity + (pink weight) | Doubles gravity for 4.5 seconds | Dive: downhill is very fast |
+| Gravity − (blue balloon) | About a third of the gravity for 4.5 seconds | Let go and float |
+| Floating cows | Bounce the bird upward, once each | Aim for them, or enjoy the surprise |
+| Flying saucers | The beam pulls up open wings | Let go for a lift, or dive to slip out |
+
+Heavy bubbles hang mostly over the crests and light ones lie mostly in the dips, so taking both in turn works like a slingshot. `pull` is what gravity is multiplied by, and is exactly 1 on every other route. `feel` is only for show: a wobbly spring that swells the bird like a balloon, squashes it like a pancake, lifts or flattens the scenery and bends the music. Cherries are drawn as moon cheese there but count the same.
+
+**Nugget** the space chicken has `only: 'wobble'`. Nugget is the only bird that can fly Planet Wobble, and flies nowhere else (`allowed`). Going there brings in Nugget; leaving brings back the bird used before (`choose`).
+
+**The menu is two screens** (`screen`): first the route, each with a small picture drawn from its own colours (`views`), then the bird, with the leaderboard and shadow for that route. Birds that can't fly the chosen route are greyed out.
 
 Each bird model is drawn facing right around the middle of its body. The wings have a shoulder and a wrist worked out in three dimensions and then flattened, so flapping, gliding and the tucked dive are all the same wing at different angles.
 
@@ -61,6 +76,9 @@ To take someone off the board, set `hidden` to true in `private.players`.
 | Weather strength | `WEATHER` (`push`), `TUCKED`, `SOAK`, `DRY`, `HEAVY`, `SPLASH`, `ZAP` |
 | Which weather a route has | `weather` and `puddles` in `ROUTES` |
 | How long weather lasts, and where clouds hang | `buildWeather` |
+| Strength and length of the gravity bubbles, and what is said | `light` and `heavy` in `POWERS`; `heft` in `TRAITS` for one bird |
+| Where bubbles, cows and saucers go | `buildSpace` |
+| How bouncy cows are, and the saucer's beam | `COW`, `BEAM` |
 | The first hills | `START` and the first loop in `buildRoute` |
 | Reward for a perfect volley | `VOLLEY` |
 | How strict a perfect landing is | `CLEAN`. Lower is easier |
@@ -69,18 +87,24 @@ To take someone off the board, set `hidden` to true in `private.players`.
 | Cherries needed for a second of daylight | `CHERRIES_PER_SECOND` |
 | How often power-ups and cherries appear | `buildRoute` |
 | Time left needed for two or three suns | `sunsFor` |
-| Sky colours through the day | `SKY` |
+| Sky colours through the day | `EARTH_SKY`, `SPACE_SKY` |
 
-To add a bird: add an entry to `TRAITS`, and one to `BIRDS` with an `about` sentence, wing sizes and colours, a `back` (tail and legs) and a `body`. It appears in the menu by itself.
+To add a bird: add an entry to `TRAITS`, and one to `BIRDS` with an `about` sentence, wing sizes and colours, a `back` (tail and legs) and a `body`. It appears in the menu by itself. `only` keeps a bird to one route. The database has its own list of birds.
 
 ## Decisions
 
 - **Letting go always gets you airborne.** On the first version the owner spent the first three or four hills on the ground. The spring, a high first hilltop, three even opening hills and softer clumsy landings fix that. `opening.mjs` guards it.
 - **Weather changes when to hold, not just how hard it is.** The owner found the first routes easy and asked for more to think about, not an earlier sunset. Each kind of weather has a right answer using the one button. `balance.mjs` checks that reacting beats ignoring it.
+- **Planet Wobble is meant to be silly.** The owner asked for a space level with gravity power-ups that is "really weird and an absolute funny blast". Jokes come first there, and the day is generous.
+- **Nugget and Planet Wobble belong only to each other.** The owner asked for this in both directions. The database checks it too.
+- **Nugget has full marks for everything** and is far faster than any other bird. The owner asked for "wicked fast" and "fly high". It is fair because nobody else can fly there. The route is about two and a half times as long as the others to match, and the view zooms out further. The leaderboard's speed check has its own, higher limits for this route.
+- **Choose the route first, then the bird.** With seven of each on one screen the menu was cluttered, so the owner asked for it to be split.
+- **Gravity bubbles are kept out of the other routes** (`space: true` in `POWERS`), because adding them to the shuffle would move every power-up and make old scores unfair. `wobble.mjs` checks the older routes against a fingerprint.
+- **Far above Planet Wobble gravity returns,** so a floating bird can't drift off for ages.
 - **The first three routes stay calm,** so beginners can learn and old best times stay fair. Weather has its own random numbers, so changing it never moves the hills.
 - **A puddle can't slow a bird below 320,** so nobody ends up crawling again.
 - **Thunderclouds show a badge at the edge of the screen before they appear,** because a phone can't show far enough ahead at full speed.
-- **Each bird flies differently, and none is best at everything.** The birds first only looked different; the owner then asked for variety with balance. Each has one route that suits it: Mabel Barley Downs, Florence Violet Steps (Mango matches Florence there), Mango Copper Coast, Gus Whistling Ridge, Biscuit Puddle Fen, Pip Thunder Tops. Every bird can still win every route.
+- **Each bird flies differently, and none is best at everything.** The birds first only looked different; the owner then asked for variety with balance. Each has one route that suits it: Mabel Barley Downs, Florence Violet Steps (Mango matches Florence there), Mango Copper Coast, Gus Whistling Ridge, Biscuit Puddle Fen, Pip Thunder Tops. Every bird can still win every route. Nugget is outside this comparison.
 - **Traits were set by measuring, not guessing.** Some surprises: easy landings and low drag are very strong, while extra height or spring alone costs time. After changing a trait, run `birds.mjs`.
 - **The menu bars are worked out from the traits** (`RATINGS`), so they can't go out of date. The players aren't told which route suits which bird; finding out is part of the fun.
 - **The leaderboard time is the daylight used,** so sundrops and cherries take time off. The owner asked for the sun power-up to count.
@@ -94,15 +118,15 @@ To add a bird: add an entry to `TRAITS`, and one to `BIRDS` with an `about` sent
 - **All routes are open from the start,** so nobody is stuck behind one they can't finish.
 - **The bird is drawn larger when the view zooms out,** so it can still be seen on a phone.
 - **Hints show until eight perfect volleys have been flown,** then never again.
-- **With reduced motion on,** the flight behind the menu, screen shake, speed trail and most sparks are off.
+- **With reduced motion on,** the flight behind the menu, screen shake, speed trail and most sparks are off, and nothing on Planet Wobble spins, sways or hops.
 
 ## Saved data
 
-In localStorage: `sds-save`, holding the bird, route, sound choice, volleys flown (for the hints), leaderboard `name`, `shadow` on or off, and the best result for each route with the bird that flew it (results from before the birds differed have no bird). `sds-key` is a random secret that marks this browser as the owner of its leaderboard name. Keep both names and the route and bird ids, or convert old saves.
+In localStorage: `sds-save`, holding the bird, route, sound choice, volleys flown (for the hints), leaderboard `name`, `shadow` on or off, `usual` (the bird to go back to after Nugget), and the best result for each route with the bird that flew it (results from before the birds differed have no bird). `sds-key` is a random secret that marks this browser as the owner of its leaderboard name. Keep both names and the route and bird ids, or convert old saves.
 
 ## How to test
 
-1. Open `index.html`, choose a bird and press **Fly**.
+1. Open `index.html`, choose a route, then a bird, and press **Fly**.
 2. Hold on a downhill, let go on the uphill, and look for "Perfect volley".
 3. Finish a route, and let the sun set on another.
 4. Check at phone width.
@@ -113,12 +137,13 @@ These need Node.js and Playwright with its Chromium browser. Run them from the `
 
 | Command | What it does |
 |---|---|
-| `node tests/run.mjs sundown-swoop` | Runs all five below, in under a minute |
+| `node tests/run.mjs sundown-swoop` | Runs all six below, in about a minute |
 | `node sundown-swoop/tests/balance.mjs` | Six kinds of computer player fly every route with an ordinary bird. Skilled ones must win; never diving and always holding must lose. Then many flights with and without reacting to the weather |
 | `node sundown-swoop/tests/birds.mjs` | Every bird flies every route many times, skilled and clumsy. No bird may dominate, and what the menu says about them must be true |
 | `node sundown-swoop/tests/board.mjs` | The leaderboard, names and the shadow at three screen sizes |
 | `node sundown-swoop/tests/opening.mjs` | A clumsy beginner flies the first hills 30 times per route, and must be in the air more than half the time |
-| `node sundown-swoop/tests/play.mjs` | Menus, all six birds, mouse, keyboard, touch, power-ups, volleys, pausing, winning, losing and saving |
+| `node sundown-swoop/tests/play.mjs` | The two menu screens, the birds, mouse, keyboard, touch, power-ups, volleys, pausing, winning, losing and saving |
+| `node sundown-swoop/tests/wobble.mjs` | Planet Wobble: gravity, cows, saucers, Nugget's rules and speed, flights within the leaderboard's limits, `leaderboard.sql` matching the route, and the older routes unmoved |
 
 The tests load a copy of the page with one extra line that lets them look inside (`tests/lib/open.mjs`). `index.html` itself has nothing added for testing.
 
@@ -146,3 +171,4 @@ The tests load a copy of the page with one extra line that lets them look inside
 - **2026-12-26:** Gave each bird its own strengths and weaknesses, shown as bars in the menu. Best times now remember the bird.
 - **2026-12-27:** The menu shows a route's best time under its description instead of in place of it.
 - **2026-12-28:** Added a leaderboard for each route, and the shadow of the fastest flight to race.
+- **2026-12-28:** Added Planet Wobble, a silly space route with gravity bubbles, floating cows and flying saucers, and Nugget the space chicken, the only bird that flies there. The menu now asks for the route first and then the bird.

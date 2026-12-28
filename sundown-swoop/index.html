@@ -45,6 +45,18 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .go:hover{background:#b93520}
 .plain{background:none;border-radius:14px;min-height:52px;padding:0 16px;text-decoration:underline;text-underline-offset:4px}
 .plain:hover{background:var(--shade)}
+#race{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:2px solid var(--shade);padding-top:10px}
+#race button{background:none;padding:2px 4px;text-align:left;line-height:1.15;border-radius:8px;min-height:44px;min-width:0}#race button:hover{background:var(--shade)}
+.link{background:none;padding:0;text-decoration:underline;text-underline-offset:4px}#race button span{text-decoration:underline;text-underline-offset:4px}
+#race small{display:block;font-size:15px;font-weight:500}
+#race label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;line-height:1.15;text-align:right}
+#race input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:52px;height:30px;border-radius:15px;background:#8d8fa3;position:relative;cursor:pointer}
+#race input::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+#race input:checked{background:var(--red)}#race input:checked::after{left:26px}
+#card form{display:flex;gap:8px;margin:8px 0 0}#card form input{flex:1;min-width:0;font:inherit;color:inherit;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:0 12px;min-height:46px;-webkit-user-select:text;user-select:text}
+#card form button{background:var(--ink);color:#fff;border-radius:10px;padding:0 18px;min-height:46px}
+#card select{font:inherit;color:inherit;width:100%;min-height:46px;margin-top:12px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:0 10px}
+#place{margin-bottom:16px}#card #board{margin:10px 0}#board td{padding:3px 6px;line-height:1.1;font-weight:800}#board td:first-child{width:1.6em;text-align:right}#board td:nth-child(2){width:46px;padding:0}#board canvas{width:44px;height:32px;display:block}#board small{font-weight:500;font-size:15px}#board .me td{background:var(--sun)}
 #over{align-items:center;justify-content:center;background:#20264a59}
 #card{width:min(470px,100%);background:var(--paper);border-radius:20px;padding:24px;margin:auto}
 #card h2{font-size:clamp(32px,8vw,44px)}
@@ -58,10 +70,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 @media(max-width:640px){
  #birds{grid-template-columns:repeat(3,1fr);gap:4px}#birds canvas{height:66px}
  .low{grid-template-columns:1fr}.go{position:sticky;bottom:0}.sheet{padding:12px;gap:10px}
- #routes{gap:4px}#routes button{padding:6px 8px}#routes small,#routes em{font-size:14px}#birds button{padding-bottom:5px}#birds canvas{height:58px}#about{grid-template-columns:minmax(0,1fr);padding:7px 2px}#about ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;font-size:14px}#about p{min-height:2.4em;font-size:16px}#about i{gap:2px}#about b{width:7px}#about li{gap:4px}
+ #routes{gap:4px}#routes button{padding:6px 8px}#routes small,#routes em{font-size:14px}#birds button{padding-bottom:5px}#birds canvas{height:46px}#birds small{display:none}#menu{gap:10px}#race{padding-top:4px}#about{grid-template-columns:minmax(0,1fr);padding:7px 2px}#about ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 10px;font-size:14px}#about p{min-height:2.4em;font-size:16px}#about i{gap:2px}#about b{width:7px}#about li{gap:4px}
 }
 @media(max-height:480px){
  #menu{gap:8px}#menu h1{font-size:38px}#menu header p{display:none}#birds canvas{height:58px}.sheet{padding:10px;gap:8px}#birds canvas{height:42px}#about{padding:4px 2px}#about p{font-size:15px}#about ul{font-size:14px;gap:0 14px}#birds button{padding:2px 2px 4px}#routes button{min-height:44px;padding:3px 12px}.go{min-height:44px}
+ #race{padding-top:4px}#race button,#race label{min-height:36px}#race small{display:inline;margin-left:8px}#birds small{display:none}
+ #card .acts{position:sticky;bottom:0;background:var(--paper);padding:6px 0}
  #card{padding:14px 18px;width:min(520px,100%)}.acts .go{min-height:46px;padding:0 24px;font-size:21px}.acts .plain{min-height:46px;padding:0 10px}#card table{margin:8px 0 10px}#card td{padding:2px 0}.suns{margin-top:8px}.suns svg{width:32px;height:32px}
 }
 </style>
@@ -78,9 +92,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <div id="birds" role="group" aria-label="Choose your bird"></div>
   <div id="about" aria-live="polite"><p></p><ul></ul></div>
   <div class="low"><div id="routes" role="group" aria-label="Choose a route"></div><button class="go" id="bGo">Fly</button></div>
+  <div id="race" hidden><button id="bBoard"><span>Leaderboard</span><small></small></button><label>Race the shadow<input type="checkbox" role="switch" id="bShadow"></label></div>
  </div>
 </section>
 <section id="over" hidden><div id="card" role="dialog" aria-live="polite"></div></section>
+<script src="board.js"></script>
 <script>
 {
 'use strict';
@@ -331,9 +347,11 @@ const landAt = (x) => clamp(Math.floor(x / route.len * 3), 0, 2);
 
 /* ================= the flight ================= */
 let state = 'menu', paused = false, day = 0, sunGlide = 0, left = 0, holding = false, combo = 0, bestCombo = 0, volleys = 0, cherries = 0, tail = 0, cushion = 0, after = 0, longest = 0, startHints = false, sparks = [], words = [], streak = [], shake = 0, wonBest = false, hits = 0, flash = 0;
-let bird = {};
+let bird = {}, steps = 0, track = [], rival = null; // rival: the fastest flight on this route, as { name, bird, time, track }. time: daylight used
+const RECORD = 12; // physics steps between the points of a recorded flight
+const mark = () => track.push(Math.round(bird.x), Math.round(bird.y), bird.dive ? 1 : 0, Math.round(Math.max(0, day) * 100)); // the day's clock too: sundrops and cherries turn it back
 const freshBird = () => ({ x: 0, y: START, vx: 430, vy: -90, speed: 430, charge: 0, wet: 0, stun: 0, turn: 0, nx: 0, ny: -1, air: .2, down: false, dive: false, ready: false, dived: false, took: 0, pose: newPose() });
-const reset = () => { buildRoute(ROUTES.find((r) => r.id === save.route) || ROUTES[0]); bird = freshBird(); day = 0; sunGlide = 0; combo = bestCombo = volleys = cherries = tail = cushion = after = longest = shake = hits = flash = 0; sparks = []; words = []; streak = []; holding = false; cam.set = false; };
+const reset = () => { buildRoute(ROUTES.find((r) => r.id === save.route) || ROUTES[0]); bird = freshBird(); day = 0; sunGlide = 0; combo = bestCombo = volleys = cherries = tail = cushion = after = longest = shake = hits = flash = 0; sparks = []; words = []; streak = []; holding = false; cam.set = false; steps = 0; track = []; gap.wait = 0; ghost.x = 0; };
 const say = (text, sub, col = '#fff3d9') => { words = [{ text, sub, col, t: 0 }]; };
 const spray = (x, y, n, col, push = 150, kind = 'dot') => { if (calm.matches) n = Math.ceil(n / 3); for (let i = 0; i < n && sparks.length < 160; i++) { const a = Math.random() * TAU, v = push * (.3 + Math.random()); sparks.push({ x, y, vx: Math.cos(a) * v + bird.vx * .35, vy: Math.sin(a) * v - push * .5, t: 0, life: .4 + Math.random() * .5, col, kind, r: 2.5 + Math.random() * 4 }); } };
 
@@ -375,7 +393,7 @@ function volley() {
 function step(dt = STEP) {
   const own = TRAITS[save.bird], b = bird, flying = state === 'fly' || state === 'menu';
   if (state === 'home') return roost(dt);
-  if (state === 'fly') { day += dt; if (day < 0) day = 0; if (day >= route.day) { nightfall(); } }
+  if (state === 'fly') { if (steps % RECORD === 0) mark(); steps++; day += dt; if (day < 0) day = 0; if (day >= route.day) { nightfall(); } }
   b.dive = flying && (state === 'menu' ? pilot() : holding) && b.stun <= 0; if (flying) weather(dt);
   if (b.dive) { b.dived = true; if (b.air || slope(b.x) > .08) b.charge = Math.min(1, b.charge + dt / SPRING.fill); }
   b.vy += (b.dive ? G_DIVE * own.dive : G_SOAR * own.soar * (1 + HEAVY * b.wet)) * dt;
@@ -404,7 +422,7 @@ function step(dt = STEP) {
   }
   b.speed = Math.hypot(b.vx, b.vy); const want = b.speed > 20 ? Math.atan2(b.vy, b.vx) : Math.atan(slope(b.x)); b.turn += (clamp(want, -1.05, 1.2) - b.turn) * ease(b.air ? 10 : 22, dt);
   for (const t of things) { if (t.x > b.x + 90) break; if (t.got || t.x < b.x - 90) continue; const r = t.kind === 'cherry' ? 48 : 66; if (Math.hypot(t.x - b.x, t.y - (b.y - BODY)) < r) grab(t); }
-  if (b.x >= route.end && flying) { if (state === 'menu') return reset(); left = route.day - day; state = 'home'; after = cushion = tail = 0; b.from = { x: b.x, y: b.y, vx: b.vx, vy: b.vy }; $('bPause').hidden = true; if (left > 0) [0, 2, 4, 5, 7, 9].forEach((n, i) => pluck(note(5 + n), .13, .9, 'triangle', i * .1)); }
+  if (b.x >= route.end && flying) { if (state === 'menu') return reset(); left = route.day - day; mark(); state = 'home'; after = cushion = tail = 0; b.from = { x: b.x, y: b.y, vx: b.vx, vy: b.vy }; $('bPause').hidden = true; if (left > 0) [0, 2, 4, 5, 7, 9].forEach((n, i) => pluck(note(5 + n), .13, .9, 'triangle', i * .1)); }
   if (state === 'night') { after += dt; if (after > 3.4) finish(false); }
 }
 const NEST = { x: 330, y: -236 }; // from the end of the route
@@ -422,14 +440,16 @@ function finish(won) {
   state = 'done'; const old = save.best[route.id]; wonBest = won && (!old || left > old.left); if (wonBest) save.best[route.id] = { left: Math.round(left * 10) / 10, suns: sunsFor(left), bird: save.bird }; keep(); menuText();
   const who = BIRDS[save.bird].name, n = sunsFor(left), nx = ROUTES[ROUTES.indexOf(route) + 1], row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`, far = Math.min(99, Math.floor(bird.x / route.end * 100));
   $('card').innerHTML = (won ? `<h2>Home before dark</h2><div class="suns" role="img" aria-label="${n} of 3 suns">${[1, 2, 3].map((i) => sunIcon(i <= n)).join('')}</div><p>${who} reached the nest with ${clock(left)} of daylight left.${wonBest && old ? ' Your best yet on this route.' : ''}</p>` : `<h2>The sun has set</h2><p>${who} got ${far}% of the way across ${route.name} and has settled down for the night. ${route.weather ? 'Watch the coloured stretches on the day ticket to see what weather is coming.' : 'Dive on the downhills and let go on the uphills to go faster.'}</p>`)
-    + `<table>${row('Perfect volleys', volleys)}${row('Most in a row', bestCombo)}${row('Longest flight', Math.round(longest / 20) + ' m')}${row('Cherries', cherries)}${route.weather ? row('Splashes and zaps', hits) : ''}</table><div class="acts">${won && nx ? `<button class="go" id="cNext">Next route</button><button class="plain" id="cAgain">Fly again</button>` : `<button class="go" id="cAgain">Fly again</button>`}<button class="plain" id="cMenu">Birds and routes</button></div>`;
+    + `${won && online ? '<p id="place"></p>' : ''}<table>${won ? row(steps * STEP - day > .1 ? `Time, with ${(steps * STEP - day).toFixed(1)} s off for sun and cherries` : 'Time', stopwatch(day)) : ''}${row('Perfect volleys', volleys)}${row('Most in a row', bestCombo)}${row('Longest flight', Math.round(longest / 20) + ' m')}${row('Cherries', cherries)}${route.weather ? row('Splashes and zaps', hits) : ''}</table><div class="acts">${won && nx ? `<button class="go" id="cNext">Next route</button><button class="plain" id="cAgain">Fly again</button>` : `<button class="go" id="cAgain">Fly again</button>`}<button class="plain" id="cMenu">Birds and routes</button></div>`;
   $('over').hidden = false; $('cAgain').onclick = begin; $('cMenu').onclick = toMenu; if (won && nx) $('cNext').onclick = () => { save.route = nx.id; begin(); }; $('card').querySelector('.go').focus({ preventScroll: true });
+  if (won && online) post({ route: route.id, bird: save.bird, time: Math.round(day * 1000) / 1000, track }, $('place'));
 }
-function begin() { wake(); keep(); menuText(); reset(); state = 'fly'; paused = false; startHints = save.volleys < 8; tune = 0; beat = 0; $('menu').hidden = $('over').hidden = true; $('bPause').hidden = false; document.activeElement?.blur(); say(route.name, 'Sunrise'); }
+function begin() { wake(); keep(); menuText(); reset(); const top = boards[route.id]?.fastest; rival = top && top.track ? top : null; if (!boards[route.id]) load(route.id); state = 'fly'; paused = false; startHints = save.volleys < 8; tune = 0; beat = 0; $('menu').hidden = $('over').hidden = true; $('bPause').hidden = false; document.activeElement?.blur(); say(route.name, 'Sunrise'); }
 function toMenu() { paused = false; state = 'menu'; reset(); $('over').hidden = true; $('bPause').hidden = true; $('menu').hidden = false; menuText(); $('bGo').focus({ preventScroll: true }); }
 function pause() {
   if (state !== 'fly' || paused) return; paused = true; holding = false; $('bPause').hidden = true;
-  $('card').innerHTML = `<h2>Paused</h2><p>${clock(route.day - day)} of daylight left.</p><p>Hold the screen, the mouse button or the space bar to dive. Let go to soar.</p><div class="acts" style="margin-top:18px"><button class="go" id="cOn">Carry on</button><button class="plain" id="cAgain">Start over</button><button class="plain" id="cMenu">Birds and routes</button></div>`;
+  $('card').innerHTML = `<h2>Paused</h2><p>${clock(route.day - day)} of daylight left.</p><p>Hold the screen, the mouse button or the space bar to dive. Let go to soar.</p><div class="acts" style="margin-top:18px"><button class="go" id="cOn">Carry on</button><button class="plain" id="cAgain">Start over</button><button class="plain" id="cMenu">Birds and routes</button>${rival ? `<button class="plain" id="cShadow"></button>` : ''}</div>`;
+  if (rival) { const look = () => { $('cShadow').textContent = save.shadow ? 'Hide the shadow' : 'Race the shadow'; }; look(); $('cShadow').onclick = () => { save.shadow = !save.shadow; keep(); look(); raceText(); }; }
   $('over').hidden = false; $('cOn').onclick = resume; $('cAgain').onclick = begin; $('cMenu').onclick = toMenu; $('cOn').focus({ preventScroll: true });
 }
 function resume() { if (!paused) return; paused = false; $('over').hidden = true; $('bPause').hidden = false; document.activeElement?.blur(); wake(); }
@@ -556,6 +576,7 @@ function ticket(now) {
   g.fillStyle = '#fff3d9'; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); const arc = (u) => [a + l * u, base - Math.sin(Math.PI * u) * (h - 42)];
   g.lineWidth = 3; g.lineCap = 'round'; for (const [from, to, col] of [[t, 1, '#d9c493'], [0, t, '#ffb52e']]) { g.strokeStyle = col; g.beginPath(); for (let i = 0; i <= 24; i++) g.lineTo(...arc(lerp(from, to, i / 24))); g.stroke(); }
   const p = clamp(bird.x / route.end, 0, 1); g.lineWidth = 5; g.strokeStyle = '#d9c493'; g.beginPath(); g.moveTo(a, base); g.lineTo(a + l, base); g.stroke(); g.lineCap = 'butt'; for (const z of zones) { g.strokeStyle = WEATHER[z.kind].col; g.beginPath(); g.moveTo(a + l * z.x0 / route.end, base); g.lineTo(a + l * z.x1 / route.end, base); g.stroke(); } g.lineCap = 'round'; g.strokeStyle = '#3f8a55'; g.beginPath(); g.moveTo(a, base); g.lineTo(a + l * p, base); g.stroke();
+  if (racing()) { const q = clamp(ghost.x / route.end, 0, 1); oval(g, a + l * q, base, 6, 6, '#fff3d9'); oval(g, a + l * q, base, 4.5, 4.5, '#20264a'); }
   const [sx, sy] = arc(t); oval(g, sx, sy, 8, 8, late ? '#d8432b' : '#ffb52e'); g.strokeStyle = '#20264a'; g.lineWidth = 2; g.stroke(); g.save(); g.translate(a + l + 4, base); shape(g, '#3f8a55', 'M-2 4L-2-6Q-12-8-9-16Q0-24 9-16Q12-8 2-6L2 4z'); g.restore(); g.save(); g.translate(a + l * p, base - 6); g.scale(.34, .34); drawBird(g, save.bird, bird.pose); g.restore();
   g.fillStyle = late && now * 3 % 2 < 1 ? '#d8432b' : '#20264a'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.font = '25px Caprasimo,Georgia,serif'; g.fillText(clock(rest), x + w - 14, y + h * .5); g.font = '800 17px "Alegreya Sans",system-ui,sans-serif'; g.fillStyle = '#20264a'; g.fillText(cherries, x + w - 14, y + h - 14); const bw = g.measureText(cherries).width; oval(g, x + w - 26 - bw, y + h - 19, 6, 6, '#c9302c'); leaf(g, x + w - 26 - bw, y + h - 24, x + w - 20 - bw, y + h - 30, 2.4, '#3f8a55'); g.textAlign = 'left';
   let n = 0; for (const [kind, v] of [['tailwind', tail], ['cushion', cushion], ['wet', bird.wet > .15 ? bird.wet : 0]]) if (v > 0) { const cx = small ? x + 26 + n++ * 54 : x - 36 - n++ * 54, cy = small ? y + h + 32 : y + h / 2; oval(g, cx, cy, 22, 22, '#fff3d9'); g.strokeStyle = kind === 'wet' ? '#4f8fd0' : POWERS[kind].col; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, 22, -TAU / 4, -TAU / 4 + TAU * clamp(kind === 'wet' ? v : v / POWERS[kind].secs, 0, 1)); g.stroke(); g.save(); g.translate(cx, cy); g.scale(.66, .66); icon(g, kind, now); g.restore(); }
@@ -571,15 +592,66 @@ function hint() { // first flights only, until eight perfect volleys have been f
 function draw(dt, now) {
   aim(dt); sunGlide += (day - sunGlide) * ease(5, dt); const menu = state === 'menu', t = menu ? .12 + .5 * clamp(bird.x / route.end, 0, 1) : sunGlide / route.day + (state === 'night' || (state === 'done' && day >= route.day) ? Math.min(after * .04, .1) : 0), s = (moods(dt), dull(skyAt(t))); s.t = t;
   g.setTransform(D, 0, 0, D, 0, 0); sky(s, t, now); far(s, 0); far(s, 1); shake *= 1 - ease(12, dt); const jx = shake ? Math.sin(now * 90) * shake : 0, jy = shake ? Math.cos(now * 73) * shake : 0, z = cam.z * D; g.setTransform(z, 0, 0, z, -cam.x * z + jx, -cam.y * z + jy);
-  land(s, t, now); pools(s); if (state !== 'home' && state !== 'done') goods(now); clouds(now); bits(dt); hero(now, dt); g.setTransform(D, 0, 0, D, 0, 0); air(now, dt); if (state === 'fly') edge(); if (!menu && state !== 'done') { banner(dt); if (!paused) { ticket(now); hint(); } }
+  land(s, t, now); pools(s); if (state !== 'home' && state !== 'done') goods(now); clouds(now); bits(dt); shadow(dt); hero(now, dt); g.setTransform(D, 0, 0, D, 0, 0); air(now, dt); if (state === 'fly') edge(); if (!menu && state !== 'done') { banner(dt); if (!paused) { ticket(now); if (state === 'fly') lead(dt); hint(); } }
+}
+
+/* ================= the shadow and the leaderboard ================= */
+const stopwatch = (s) => { const c = Math.round(s * 100); return `${c / 6000 | 0}:${String((c % 6000) / 100 | 0).padStart(2, '0')}.${String(c % 100).padStart(2, '0')}`; };
+const ghost = { x: 0, y: 0, turn: 0, dive: false, home: false, pose: newPose() }, gap = { wait: 0, text: '', ahead: true }, film = document.createElement('canvas');
+const racing = () => rival && save.shadow && state !== 'menu';
+function rivalAt(time) { // where the recorded bird was, on a smooth curve through its recorded points
+  const T = rival.track, n = T.length / 4 - 1, u = Math.min(time / (RECORD * STEP), n - .001), i = Math.floor(u), f = u - i, at = (j, k) => T[clamp(j, 0, n) * 4 + k];
+  const curve = (k) => { const a = at(i - 1, k), b = at(i, k), c = at(i + 1, k), d = at(i + 2, k); return i + 1 >= n ? lerp(b, c, f) : b + f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))) / 2; };
+  const x = curve(0); return { x, y: Math.min(curve(1), ground(x)), dive: !!at(i, 2), home: time >= n * RECORD * STEP };
+}
+function rivalDay(x) { const T = rival.track; let a = 0, b = T.length / 4 - 1; while (b - a > 1) { const m = (a + b) >> 1; if (T[m * 4] <= x) a = m; else b = m; } return lerp(T[a * 4 + 3], T[b * 4 + 3], clamp((x - T[a * 4]) / (T[b * 4] - T[a * 4] || 1), 0, 1)) / 100; }
+function shadow(dt) {
+  if (!racing() || state === 'done') return; const q = rivalAt(steps * STEP), o = ghost, dx = q.x - o.x, dy = q.y - o.y; if (dt && dx > 0 && o.x) o.turn += (clamp(Math.atan2(dy, dx), -1.05, 1.2) - o.turn) * ease(12, dt); Object.assign(o, q); if (q.home) return;
+  const air = ground(q.x) - q.y > 12, k = Math.max(1.25, .72 / cam.z), y = q.y - BODY * k, px = k * cam.z * D, w = Math.ceil(170 * px); animate(o.pose, q.dive ? 'dive' : !air ? 'slide' : dy < 0 ? 'flap' : 'glide', dt, BIRDS[rival.bird].beat);
+  if (q.x < cam.x - 100 || q.x > cam.x + W / cam.z + 100) return;
+  if (film.width !== w) film.width = film.height = w; const c = film.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, w); c.translate(w / 2, w / 2); c.rotate(o.turn); c.scale(px, px); drawBird(c, rival.bird, o.pose); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#20264a'; c.fillRect(0, 0, w, w);
+  const size = 170 * k; g.save(); g.globalAlpha = .5; g.drawImage(film, q.x - size / 2, y - size / 2, size, size); g.globalAlpha = .9; g.textAlign = 'center'; g.font = `800 ${17 / cam.z}px "Alegreya Sans",system-ui,sans-serif`; g.lineJoin = 'round'; g.lineWidth = 4 / cam.z; g.strokeStyle = '#20264a'; g.fillStyle = '#fff3d9'; g.strokeText(rival.name, q.x, y - 46 * k); g.fillText(rival.name, q.x, y - 46 * k); g.restore();
+}
+function lead(dt) { // seconds ahead or behind at the same point of the route, counting the sun power-ups both birds have taken
+  if (!racing()) return; gap.wait -= dt; if (gap.wait <= 0) { gap.wait = .3; const d = rivalDay(bird.x) - day; gap.ahead = d >= 0; gap.text = Math.abs(d) < .05 ? `Level with ${rival.name}` : `${Math.abs(d).toFixed(1)} s ${gap.ahead ? 'ahead of' : 'behind'} ${rival.name}`; }
+  g.font = '800 17px "Alegreya Sans",system-ui,sans-serif'; const small = W < 620, w = g.measureText(gap.text).width + 24, low = H < 480, x = small || low ? W - 12 - w : (W - w) / 2, y = small ? 98 : low ? 68 : 108; g.fillStyle = gap.ahead ? '#fff3d9' : '#20264a'; g.beginPath(); g.roundRect(x, y, w, 30, 10); g.fill(); g.fillStyle = gap.ahead ? '#20264a' : '#fff3d9'; g.textBaseline = 'middle'; g.fillText(gap.text, x + 12, y + 16); g.textBaseline = 'alphabetic';
+}
+// board.js provides the leaderboard. Without it, or if it can't be reached, the game plays as normal.
+//   load(route) gives { rows: [{ name, bird, time, me }], mine: my place if below the rows, fastest: { name, bird, time, track } }
+//   send({ route, bird, time, track }, name) and rename(name) give { error } if the name can't be used
+const online = window.sundownBoard || null, boards = {};
+const load = async (id) => { if (!online) return null; try { boards[id] = await online.load(id); } catch { boards[id] = null; } raceText(); return boards[id]; };
+const el = (tag, text, props = {}) => { const e = document.createElement(tag); if (text != null) e.textContent = text; Object.assign(e, props); return e; };
+const nth = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function raceText() { const b = boards[save.route], top = b && b.fastest; $('race').hidden = !online; $('bBoard').lastChild.textContent = top ? `${top.name} leads: ${stopwatch(top.time)} with ${BIRDS[top.bird].name}` : b ? 'No flights yet. Be the first' : b === null ? 'Can’t be reached just now' : 'Loading'; $('bShadow').checked = !!save.shadow; $('bShadow').disabled = !top; }
+function nameForm(button, done) { // asks for a name, then runs done(name), which may give back { error }
+  const f = el('form'), i = el('input', null, { maxLength: 12, value: save.name || '', placeholder: 'Your name', autocomplete: 'off' }), b = el('button', button), note = el('p'); i.setAttribute('aria-label', 'Your name'); f.append(i, b); note.setAttribute('role', 'alert');
+  f.onsubmit = async (e) => { e.preventDefault(); const name = i.value.trim().replace(/\s+/g, ' '); if (name.length < 2) { note.textContent = 'Use at least 2 letters.'; return; } b.disabled = true; let r; try { r = await done(name); } catch { r = { error: 'The leaderboard can’t be reached just now. Try again.' }; } b.disabled = false; if (r && r.error) note.textContent = r.error; else { save.name = name; keep(); } };
+  const box = el('div'); box.append(f, note); return box;
+}
+async function post(run, box) { // after a finished flight
+  const send = async (name) => { const r = await online.send(run, name); if (r && r.error) return r; const b = await load(run.route), at = b.rows.findIndex((q) => q.me) + 1 || b.mine.place, best = at <= b.rows.length ? b.rows[at - 1] : b.mine, off = run.time - b.fastest.time, link = el('button', 'Leaderboard', { className: 'link', onclick: () => showBoard(run.route) });
+    box.replaceChildren(el('strong', best.time < run.time - .001 ? `Your best is still ${stopwatch(best.time)}, ${nth(at)} on this route. ` : at === 1 ? 'The fastest flight on this route! ' : `You are ${nth(at)} on this route, ${off.toFixed(2)} s behind ${b.fastest.name}. `), link); };
+  if (!save.name) { box.append(el('strong', 'Put this flight on the leaderboard'), nameForm('Add', send)); return; }
+  box.textContent = 'Sending your time'; try { const r = await send(save.name); if (r && r.error) box.textContent = r.error; } catch { box.replaceChildren('Your time couldn’t be sent. ', el('button', 'Try again', { className: 'link', onclick: () => { box.replaceChildren(); post(run, box); } })); }
+}
+let closeBoard = null;
+async function showBoard(id) {
+  const card = $('card'), was = [...card.childNodes], hidden = $('over').hidden, pick = el('select'), body = el('div'), back = el('button', 'Close', { className: 'go' }), acts = el('div', null, { className: 'acts' }), from = document.activeElement; pick.setAttribute('aria-label', 'Route'); for (const r of ROUTES) pick.append(el('option', r.name, { value: r.id })); pick.value = id; acts.append(back);
+  if (save.name) acts.append(el('button', 'Change name', { className: 'plain', onclick: (e) => { e.target.remove(); acts.before(nameForm('Save', async (name) => { const r = await online.rename(name); if (r && r.error) return r; save.name = name; keep(); for (const k in boards) delete boards[k]; load(save.route); acts.previousSibling.remove(); fill(); })); } }));
+  const fill = async () => { const want = pick.value; if (!boards[want]) body.replaceChildren(el('p', 'Loading')); const b = await load(want); if (pick.value !== want) return; if (!b) return body.replaceChildren(el('p', 'The leaderboard can’t be reached just now.')); if (!b.rows.length) return body.replaceChildren(el('p', 'No flights yet. Be the first.'));
+    const t = el('table', null, { id: 'board' }), add = (q, n) => { const tr = t.insertRow(), c = el('canvas', null, { width: 88, height: 64 }), x = c.getContext('2d'), who = el('td', q.name); if (q.me) tr.className = 'me'; x.translate(44, 36); x.scale(.62, .62); drawBird(x, q.bird, newPose()); c.setAttribute('aria-hidden', 'true'); who.append(el('small', ` with ${BIRDS[q.bird].name}`)); const pic = el('td'); pic.append(c); tr.append(el('td', n), pic, who, el('td', stopwatch(q.time))); };
+    b.rows.forEach((q, i) => add(q, i + 1)); if (b.mine) add({ ...b.mine, me: true }, b.mine.place); body.replaceChildren(t); };
+  card.replaceChildren(el('h2', 'Fastest flights'), pick, body, acts); $('over').hidden = false; $('over').scrollTop = 0; pick.onchange = fill; closeBoard = back.onclick = () => { closeBoard = null; card.replaceChildren(...was); $('over').hidden = hidden; from?.focus?.({ preventScroll: true }); }; back.focus({ preventScroll: true }); fill();
 }
 
 /* ================= menu ================= */
 const previews = [];
 for (const [id, b] of Object.entries(BIRDS)) { const el = document.createElement('button'), c = document.createElement('canvas'); el.dataset.bird = id; el.append(c, b.name); const k = document.createElement('small'); k.textContent = b.kind; el.append(k); el.onclick = () => { save.bird = id; keep(); menuText(); }; $('birds').append(el); previews.push({ id, c, el, pose: newPose(), n: previews.length }); }
-for (const r of ROUTES) { const el = document.createElement('button'); el.dataset.route = r.id; el.onclick = () => { save.route = r.id; keep(); reset(); menuText(); }; $('routes').append(el); }
+for (const r of ROUTES) { const el = document.createElement('button'); el.dataset.route = r.id; el.onclick = () => { save.route = r.id; keep(); reset(); menuText(); load(r.id); }; $('routes').append(el); }
 if (!BIRDS[save.bird]) save.bird = 'pip'; if (!ROUTES.some((r) => r.id === save.route)) save.route = 'barley';
 function menuText() {
+  raceText();
   const who = BIRDS[save.bird], t = TRAITS[save.bird]; $('about').firstChild.textContent = who.about; $('about').lastChild.replaceChildren(...Object.entries(RATINGS).map(([name, f]) => { const n = clamp(Math.round(f(t)), 1, 5), li = document.createElement('li'), bar = document.createElement('i'); li.setAttribute('aria-label', `${name}: ${n} out of 5`); for (let i = 0; i < 5; i++) { const b = document.createElement('b'); if (i < n) b.className = 'on'; bar.append(b); } li.append(name, bar); return li; }));
   for (const p of previews) p.el.setAttribute('aria-pressed', p.id === save.bird);
   for (const el of $('routes').children) { const r = ROUTES.find((q) => q.id === el.dataset.route), b = save.best[r.id]; el.setAttribute('aria-pressed', r.id === save.route); el.textContent = r.name; const line = (tag, text) => { const k = document.createElement(tag); k.textContent = text; el.append(k); }; line('small', r.note); if (b) line('em', `Best ${clock(b.left)}${BIRDS[b.bird] ? ` with ${BIRDS[b.bird].name}` : ''}`); }
@@ -595,7 +667,7 @@ const press = (e) => { if (state !== 'fly' || paused) return; if (e.button) retu
 const letGo = () => { holding = false; };
 cv.addEventListener('pointerdown', press); addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); addEventListener('blur', () => { letGo(); pause(); }); addEventListener('contextmenu', (e) => { if (state === 'fly') e.preventDefault(); }); cv.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 const DIVE_KEYS = ['Space', 'ArrowDown', 'KeyS', 'Enter'];
-addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyM' && !e.repeat) $('bMute').click(); else if (e.code === 'Escape' || e.code === 'KeyP') { if (e.repeat) return; paused ? resume() : pause(); } else if (DIVE_KEYS.includes(e.code) && state === 'fly' && !paused && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); wake(); holding = true; } });
+addEventListener('keydown', (e) => { if (e.code === 'Escape' && closeBoard) return closeBoard(); if (e.target.matches?.('input[aria-label],select')) return; if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyM' && !e.repeat) $('bMute').click(); else if (e.code === 'Escape' || e.code === 'KeyP') { if (e.repeat) return; paused ? resume() : pause(); } else if (DIVE_KEYS.includes(e.code) && state === 'fly' && !paused && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); wake(); holding = true; } });
 addEventListener('keyup', (e) => { if (DIVE_KEYS.includes(e.code)) holding = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); pause(); ac?.suspend(); } else if (ac && !paused) ac.resume(); });
 const soundLook = () => { $('bMute').setAttribute('aria-pressed', !save.mute); $('waves').setAttribute('d', save.mute ? 'M17 9.500l5 5M22 9.500l-5 5' : 'M16.500 9q2 3 0 6M19.500 6.500q4 5.500 0 11'); };
@@ -607,7 +679,8 @@ function frame(ms) {
   if (!paused && state !== 'done' && !(state === 'menu' && calm.matches)) { bank += dt; while (bank >= STEP) { bank -= STEP; step(); } }
   draw(paused ? 0 : dt, now); if (state === 'menu') showBirds(dt, now); music(dt);
 }
-resize(); reset(); menuText(); soundLook(); requestAnimationFrame(frame);
+$('bBoard').onclick = () => showBoard(save.route); $('bShadow').onchange = () => { save.shadow = $('bShadow').checked; keep(); };
+resize(); reset(); menuText(); raceText(); load(save.route); soundLook(); requestAnimationFrame(frame);
 }
 </script>
 </body>

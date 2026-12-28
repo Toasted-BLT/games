@@ -37,6 +37,7 @@ Add its folder, `index.html`, `NOTES.md`, menu entry and README line together. W
 ## House rules
 
 - This repository is public. No passwords, keys, personal details, private links or mentions of the owner's other accounts, in files or commit messages.
+- One exception, agreed by the owner: the Supabase publishable key (it starts with `sb_publishable_`) for the "Toasted BLT Games" project, which is designed to be public. Never a secret or service key, and never anything from another project.
 - Commit as `Toasted-BLT <toasted-blt@users.noreply.github.com>`.
 - Games are plain HTML, CSS and JavaScript that run without a build step (a library may sit in the game's folder, with its license), and work with mouse, touch and keyboard.
 - Games are original. A genre can be an inspiration, but names, characters, art, levels and sound are our own.

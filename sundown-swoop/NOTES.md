@@ -20,6 +20,7 @@ The script is divided by comment headings:
 | the hills | `buildRoute`, `ground` (height at a point), `slope` |
 | the flight | `step` (all the physics), `grab`, `volley`, `pilot`, `roost`, `nightfall`, `finish` |
 | drawing the world | Camera, sky, hills, crops, trees, the bird, and the day ticket at the top |
+| the shadow and the leaderboard | `rivalAt` and `shadow` (the fastest flight, replayed), `lead` (seconds ahead or behind), `post` and `showBoard` |
 | menu, controls | Choosing, mouse, touch and keyboard |
 
 The physics runs in fixed steps of 1/120 second. `state` says what is happening: menu, fly, home (gliding into the nest), night (sunset came first) or done.
@@ -41,6 +42,12 @@ A **perfect volley** needs all of these: the bird was in the air, the player div
 The cloud cushion protects from all of it, but one thundercloud uses it up. The day ticket shows the coming weather as coloured stretches.
 
 Each bird model is drawn facing right around the middle of its body. The wings have a shoulder and a wrist worked out in three dimensions and then flattened, so flapping, gliding and the tucked dive are all the same wing at different angles.
+
+**Leaderboard:** `board.js` answers three questions (`load`, `send`, `rename`; described above `online` in `index.html`). The scores are in a Supabase database that belongs to these games only; `source/leaderboard.sql` is everything in it. The browser can only call three functions there. Each flight sent is checked (possible speeds, the finish reached, the clock adding up, no more sun bonus than the route holds), and only a player's best per route is kept. If `board.js` is missing or fails, the game plays as normal. The tests use made-up rivals from `tests/lib/pretend-board.js`.
+
+To take someone off the board, set `hidden` to true in `private.players`.
+
+**Shadow:** every flight is recorded as the bird's position, dive and clock ten times a second (`track`). Positions are kept, not button presses, because browsers round sums slightly differently and a replay from presses could drift off course.
 
 ## Where to change things
 
@@ -76,6 +83,10 @@ To add a bird: add an entry to `TRAITS`, and one to `BIRDS` with an `about` sent
 - **Each bird flies differently, and none is best at everything.** The birds first only looked different; the owner then asked for variety with balance. Each has one route that suits it: Mabel Barley Downs, Florence Violet Steps (Mango matches Florence there), Mango Copper Coast, Gus Whistling Ridge, Biscuit Puddle Fen, Pip Thunder Tops. Every bird can still win every route.
 - **Traits were set by measuring, not guessing.** Some surprises: easy landings and low drag are very strong, while extra height or spring alone costs time. After changing a trait, run `birds.mjs`.
 - **The menu bars are worked out from the traits** (`RATINGS`), so they can't go out of date. The players aren't told which route suits which bird; finding out is part of the fun.
+- **The leaderboard time is the daylight used,** so sundrops and cherries take time off. The owner asked for the sun power-up to count.
+- **The leaderboard is open to everyone, without accounts.** The owner chose this over a friends-only link. Names are 2 to 12 characters, unique, and checked against a list of blocked words.
+- **The shadow flies its real path, but "ahead" and "behind" compare the clocks.** So a bird that has just taken a sundrop can be ahead while flying behind.
+- **The shadow is off until switched on,** and never touches power-ups or weather.
 - **The hills are the same every time.** Each route has a fixed `seed`, so players can learn it and best times are fair. Changing the seed or the order of random calls in `buildRoute` changes the route.
 - **The sun in the sky is the clock.** The ticket at the top shows the same thing: if the bird is ahead of the sun, it is on time.
 - **Cherries and sundrops give daylight, not points,** so everything collected helps with the one goal.
@@ -87,7 +98,7 @@ To add a bird: add an entry to `TRAITS`, and one to `BIRDS` with an `about` sent
 
 ## Saved data
 
-In localStorage: `sds-save`, holding the bird, route, sound choice, volleys flown (for the hints) and the best result for each route with the bird that flew it (results from before the birds differed have no bird). Keep the name and the route and bird ids, or convert old saves.
+In localStorage: `sds-save`, holding the bird, route, sound choice, volleys flown (for the hints), leaderboard `name`, `shadow` on or off, and the best result for each route with the bird that flew it (results from before the birds differed have no bird). `sds-key` is a random secret that marks this browser as the owner of its leaderboard name. Keep both names and the route and bird ids, or convert old saves.
 
 ## How to test
 
@@ -102,9 +113,10 @@ These need Node.js and Playwright with its Chromium browser. Run them from the `
 
 | Command | What it does |
 |---|---|
-| `node tests/run.mjs sundown-swoop` | Runs all four below, in under a minute |
+| `node tests/run.mjs sundown-swoop` | Runs all five below, in under a minute |
 | `node sundown-swoop/tests/balance.mjs` | Six kinds of computer player fly every route with an ordinary bird. Skilled ones must win; never diving and always holding must lose. Then many flights with and without reacting to the weather |
 | `node sundown-swoop/tests/birds.mjs` | Every bird flies every route many times, skilled and clumsy. No bird may dominate, and what the menu says about them must be true |
+| `node sundown-swoop/tests/board.mjs` | The leaderboard, names and the shadow at three screen sizes |
 | `node sundown-swoop/tests/opening.mjs` | A clumsy beginner flies the first hills 30 times per route, and must be in the air more than half the time |
 | `node sundown-swoop/tests/play.mjs` | Menus, all six birds, mouse, keyboard, touch, power-ups, volleys, pausing, winning, losing and saving |
 
@@ -112,6 +124,10 @@ The tests load a copy of the page with one extra line that lets them look inside
 
 ## Known limits
 
+- **After changing a route, bird or the physics,** update `private.sundown_routes` and consider clearing the old flights, which may no longer be possible or fair.
+- Someone technical could still fake a believable flight. The checks only stop impossible ones.
+- A leaderboard name can't be moved to another browser or device.
+- The free database pauses after about a week with little use, until the owner resumes it.
 - On rainy routes a clumsy player does much better with Biscuit than with any other bird.
 - The day lengths and the birds' balance were set using computer players. Real people may find them too easy or too hard.
 - Sound, touch and smoothness had not been tried on a real phone when these notes were written, only at phone size in a desktop browser.
@@ -121,7 +137,6 @@ The tests load a copy of the page with one extra line that lets them look inside
 
 - Snow or fog
 - A new route each day
-- Racing the ghost of your best flight
 
 ## Change log
 
@@ -130,3 +145,4 @@ The tests load a copy of the page with one extra line that lets them look inside
 - **2026-12-24:** Added three routes with weather: Whistling Ridge (wind), Puddle Fen (rain and puddles) and Thunder Tops (storms).
 - **2026-12-26:** Gave each bird its own strengths and weaknesses, shown as bars in the menu. Best times now remember the bird.
 - **2026-12-27:** The menu shows a route's best time under its description instead of in place of it.
+- **2026-12-28:** Added a leaderboard for each route, and the shadow of the fastest flight to race.

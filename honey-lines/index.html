@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Honey Lines</title>
+<meta name="description" content="Guide a bee through every flower with one line of honey, then home to the hive.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Modak&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--deep:#0d4a47;--honey:#ffb71b;--ink:#40200a;--cream:#fff3cf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:#fff;font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;overflow:hidden;transition:background .4s}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#ui{position:relative;height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;padding:12px 16px 14px;pointer-events:none;max-width:1240px;margin:auto}
+#ui button{pointer-events:auto}
+h1{grid-column:1/3;white-space:nowrap;font:400 clamp(36px,11.4vw,56px)/1.05 Modak,"Baloo 2",sans-serif;margin:0;color:var(--honey);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;letter-spacing:.01em}
+#top{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:6px 12px}
+h2{font:800 21px/1.1 "Baloo 2",system-ui,sans-serif;margin:0;text-shadow:0 2px 0 #0005}
+#mute{width:44px;min-height:44px;padding:9px;background:var(--cream);box-shadow:0 4px 0 #0004}#mute svg{display:block;fill:var(--ink)}#mute .on,#mute .no{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}#mute.off .on,#mute:not(.off) .no{display:none}
+#count{grid-column:2/-1}
+#say{grid-column:1/-1;margin:0;min-height:2.7em;text-shadow:0 2px 0 #0005}
+#count{background:var(--cream);color:var(--ink);border-radius:99px;padding:5px 16px;font-weight:800;box-shadow:0 4px 0 #0004;white-space:nowrap}
+#foot{display:grid;gap:10px}
+#acts,#beds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#beds{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 8px}
+button{font:800 17px/1.1 "Baloo 2",system-ui,sans-serif;min-height:46px;border:0;border-radius:16px;padding:6px 8px;cursor:pointer;color:var(--ink);background:var(--honey);box-shadow:0 4px 0 #a85b08}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a85b08}
+button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#beds button{position:relative;color:#fff;background:var(--c);box-shadow:0 0 0 2px #fff3,0 4px 0 2px #0005;font-size:19px;min-height:44px}
+#beds .done::after{content:"";position:absolute;right:5px;top:5px;width:13px;height:13px;border-radius:50% 50% 50% 0;transform:rotate(135deg);background:var(--honey);border:2px solid var(--ink)}
+#beds button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cream),0 6px 0 2px #0005}
+#keys{display:none}
+/* side by side: computers, and phones held sideways */
+@media(min-width:860px),(min-width:560px) and (max-height:520px){
+ #ui{grid-template:auto minmax(0,1fr) auto/minmax(270px,330px) minmax(0,1fr);padding:10px 14px;column-gap:16px;gap:6px 16px}
+ #stage{grid-area:1/2/4/3}#foot{grid-row:3;gap:8px}h1{font-size:36px}#say{font-size:15px;min-height:0}
+ #acts button{min-height:44px;font-size:15px;padding:4px}
+}
+@media(min-width:860px) and (min-height:521px){
+ #ui{padding:32px 40px 28px;column-gap:24px}#top{row-gap:12px}#mute{grid-area:4/1;justify-self:start}
+ h1{grid-column:1/-1;margin-bottom:8px;white-space:normal;font-size:104px;line-height:.78;-webkit-text-stroke-width:12px}h2{font-size:24px}#say{font-size:20px;min-height:4em}
+ #foot{gap:14px}#acts button{min-height:50px;font-size:17px}#keys{display:block;margin:0;font-size:15px}
+}
+@media(min-width:860px) and (min-height:521px) and (max-height:680px){#ui{padding-block:18px}h1{grid-column:1/3;font-size:72px}#mute{grid-area:1/3;align-self:start}#say{min-height:2.7em;font-size:18px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="The garden. Draw a line from the bee through every flower to the hive."></canvas>
+<div id="ui">
+ <div id="top"><h1>Honey Lines</h1><button id="mute" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.5 6q5.5 6 0 12"/><path class="no" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button><h2 id="place"></h2><div id="count"></div><p id="say" role="status"></p></div>
+ <div id="stage"></div>
+ <div id="foot">
+  <div id="acts"><button id="undo">Undo</button><button id="again">Start over</button><button id="show">Show me</button></div>
+  <div id="beds"></div>
+  <p id="keys">Drag from the bee, or fly with W E A D Z X. Backspace goes back, M mutes.</p>
+ </div>
+</div>
+<script>
+{
+// ---------- the gardens ----------
+// Cells are counted from the top left, row by row. path is the answer, from the bee's first cell to the hive. It also
+// says which cells hold flowers: the rest are stones, ponds and toadstools. The twists are lists of cell: value.
+//   order: the number on the bloom   wind: the only way out (0 right, then clockwise to 5 up and right)
+//   time: the last stop at which a moonflower is still open
+// Every puzzle has exactly one answer. tests/puzzles.mjs checks that, so run it after any change here.
+const LEVELS = [
+  { tip: "Drag the bee through every flower with one line, then home to the hive.", garden: 0, cols: 3, rows: 4, path: [5, 2, 1, 0, 3, 4, 8, 11, 10, 7],
+    order: {}, wind: {}, time: {} },
+  { garden: 0, cols: 4, rows: 5, path: [17, 16, 12, 8, 4, 0, 1, 2, 3, 7, 11, 15, 19, 18, 14],
+    order: { 0: 1, 2: 2 }, wind: {}, time: {} },
+  { garden: 0, cols: 5, rows: 6, path: [28, 29, 24, 19, 18, 23, 27, 26, 25, 20, 15, 10, 5, 0, 1, 6, 11, 16, 21, 22, 17],
+    order: { 11: 3, 19: 1, 20: 2, 21: 4 }, wind: {}, time: {} },
+  { garden: 0, cols: 5, rows: 7, path: [31, 30, 25, 20, 15, 10, 5, 0, 1, 2, 6, 11, 16, 21, 26, 32, 33, 28, 34, 29, 24, 19, 14, 9, 4],
+    order: { 0: 1, 21: 2, 28: 4, 33: 3, 34: 5 }, wind: {}, time: {} },
+  { garden: 1, cols: 4, rows: 5, path: [1, 0, 4, 9, 8, 12, 16, 17, 18, 19, 15, 11, 7, 6, 10],
+    order: {}, wind: { 7: 3, 8: 1, 19: 5 }, time: {} },
+  { garden: 1, cols: 5, rows: 6, path: [20, 25, 26, 22, 21, 15, 10, 5, 0, 1, 2, 6, 12, 13, 18, 24, 19, 14, 9, 8, 3, 4],
+    order: {}, wind: { 1: 0, 5: 4, 9: 3, 12: 0, 24: 5 }, time: {} },
+  { garden: 1, cols: 5, rows: 7, path: [32, 31, 30, 25, 20, 15, 10, 11, 12, 16, 22, 21, 26, 27, 33, 34, 29, 24, 18, 19, 14, 8, 9, 4, 3, 2, 1],
+    order: {}, wind: { 4: 3, 14: 4, 22: 3, 24: 4, 26: 0, 27: 1, 34: 5 }, time: {} },
+  { garden: 2, cols: 4, rows: 6, path: [5, 1, 0, 4, 8, 12, 16, 20, 17, 18, 21, 22, 23, 19, 15, 11, 14, 13],
+    order: {}, wind: {}, time: { 0: 3, 8: 5, 12: 6, 18: 9 } },
+  { garden: 2, cols: 5, rows: 7, path: [33, 34, 29, 24, 23, 28, 27, 32, 31, 30, 25, 26, 22, 16, 21, 20, 15, 10, 11, 6, 5, 0, 1, 2, 3, 8, 4],
+    order: {}, wind: { 0: 0, 2: 0, 6: 3, 21: 3 }, time: { 23: 4, 24: 3, 30: 9, 31: 8 } },
+  { tip: "Everything at once: numbers in order, breezes and falling petals.", garden: 2, cols: 5, rows: 7, path: [5, 0, 1, 2, 6, 12, 11, 10, 15, 20, 25, 30, 31, 32, 27, 23, 18, 13, 8, 7, 3, 4, 9, 14, 19, 24, 29, 34, 33],
+    order: { 11: 1, 18: 2, 29: 3 }, wind: { 7: 5, 9: 2, 13: 5, 24: 1 }, time: { 1: 3, 10: 8, 11: 7 } },
+];
+const GARDENS = [
+  { name: "Clover Lawn", tip: "Visit the numbered blooms in order, and every other flower on the way.",
+    c: "#19857a", ground: ["#2a9d8a", "#0f635f"], pad: "#48b99d", padEdge: "#1b8174", leaf: "#0c5552", leaf2: "#167a6c", stem: "#8bd46a", stemDark: "#3c9a55",
+    kinds: [{ n: 9, w: .5, a: "#fff8ea", b: "#ffd9d2", eye: "#ffbf2e" }, { n: 5, w: 1, a: "#ff7f76", b: "#e2475a", eye: "#6b1e3c" }, { n: 7, w: .7, a: "#d9a8ff", b: "#a56be0", eye: "#ffe07a" }] },
+  { name: "Breezy Terrace", tip: "On a breezy flower, the bee can only leave the way the wind blows.",
+    c: "#2374c4", ground: ["#4aa5e6", "#1c62b4"], pad: "#7cc6f2", padEdge: "#2f80cd", leaf: "#134f94", leaf2: "#2a7f78", stem: "#a5dc6c", stemDark: "#3a9a68",
+    kinds: [{ n: 5, w: 1, a: "#ff8d5c", b: "#ea4f3b", eye: "#7a1f2b" }, { n: 11, w: .42, a: "#ffffff", b: "#dcecff", eye: "#ffb52b" }, { n: 6, w: .85, a: "#ff9ec4", b: "#e85a96", eye: "#fff0a8" }] },
+  { name: "Moonlight Bed", tip: "Moonflowers drop a petal with every stop. Reach them before the last one falls.",
+    c: "#5a3fae", ground: ["#4c3a9c", "#1f1857"], pad: "#6853bd", padEdge: "#33277c", leaf: "#191248", leaf2: "#2c4a8a", stem: "#6fd0b4", stemDark: "#2f7f8d", night: true,
+    kinds: [{ n: 8, w: .62, a: "#a9f0ff", b: "#5fb4ee", eye: "#fff6b8" }, { n: 5, w: .95, a: "#ff9ddb", b: "#cf57b7", eye: "#ffe58a" }, { n: 12, w: .4, a: "#e6dcff", b: "#a996f2", eye: "#ffcf5a" }] },
+];
+const KEY = "honey-lines", TAU = Math.PI * 2;
+const $ = id => document.getElementById(id), cv = $("view"), g = cv.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let at = 0, G, L, cells, line, open, S, X0, Y0, W, H, bg, bee, sparks = [], won = 0, demo = 0, helped = false, clock = 0;
+
+// ---------- saving ----------
+let save = { v: 1, sound: true, at: 0, done: [], line: [] };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) save = { ...save, ...s }; } catch {}
+if (!Array.isArray(save.done)) save.done = [];
+if (!LEVELS[save.at]) save.at = 0;
+const keep = () => { save.at = at; save.line = won || helped ? [] : line; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
+
+// ---------- sound ----------
+let audio;
+const SCALE = [0, 2, 4, 7, 9];
+function pluck(note, wait = 0, loud = .16, kind = "triangle") {
+  if (!save.sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume();
+    const t = audio.currentTime + wait, o = audio.createOscillator(), v = audio.createGain();
+    o.type = kind; o.frequency.value = 262 * 2 ** (note / 12); v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(loud, t + .01); v.gain.exponentialRampToValueAtTime(.001, t + .45);
+    o.connect(v).connect(audio.destination); o.start(t); o.stop(t + .5);
+  } catch {}
+}
+const tune = n => SCALE[n % 5] + 12 * (Math.floor(n / 5) % 3); // each flower sings one step higher
+const fanfare = () => [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => pluck(n, .12 + i * .09));
+
+const mix = (a, b, t) => a + (b - a) * t;
+const seeded = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+const steps = r => r % 2 ? [[0,1],[1,1],[1,0],[0,-1],[-1,0],[-1,1]] : [[0,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0]];
+const next = (i, d) => { const [a, b] = steps(i / L.cols | 0)[d], y = (i / L.cols | 0) + a, x = i % L.cols + b; return x < 0 || y < 0 || x >= L.cols || y >= L.rows ? -1 : y * L.cols + x; };
+const heading = (a, b) => [0,1,2,3,4,5].find(d => next(a, d) === b);
+const px = i => X0 + (i % L.cols + ((i / L.cols | 0) % 2) / 2) * S, py = i => Y0 + (i / L.cols | 0) * S * .866;
+const home = () => L.path[L.path.length - 1];
+
+// ---------- rules ----------
+function why(m) { // the reason the bee can't fly to m, or "" if it can
+  const a = line[line.length - 1], d = heading(a, m);
+  if (d === undefined || !cells.has(m)) return "no";
+  if (L.wind[a] !== undefined && L.wind[a] !== d) return "The breeze only blows one way here.";
+  if (m === home() && line.length < L.path.length - 1) return "Every flower first, then home.";
+  if (L.time[m] !== undefined && line.length > L.time[m]) return "That moonflower has closed. Go back a little.";
+  const n = L.order[m], done = line.filter(i => L.order[i]).length;
+  if (n && n !== done + 1) return `Find bloom ${done + 1} first.`;
+  return "";
+}
+function visit(m) {
+  const k = line.indexOf(m);
+  if (won) return;
+  if (k >= 0) { if (k < line.length - 1) { line.length = k + 1; pluck(tune(k) - 12, 0, .08); if (!k) helped = false; tell(); keep(); } return; }
+  const no = why(m);
+  if (no) { if (no !== "no") { tell(no); pluck(-14, 0, .12, "sine"); } return; }
+  line.push(m); burst(m, 7); pluck(tune(line.length - 2));
+  if (m === home()) { won = clock; for (const i of line) burst(i, 5); fanfare(); if (!helped && !save.done.includes(at)) save.done.push(at); picker(); }
+  tell(); keep();
+}
+function tell(text) {
+  const all = L.path.length - 2, n = line.filter(i => i !== L.path[0] && i !== home()).length, every = save.done.length === LEVELS.length;
+  $("count").textContent = `${n} of ${all} flowers`;
+  $("say").textContent = !won ? text || L.tip || G.tip : helped ? "That's the way home. Press Start over to try it yourself." : every ? "Home with the honey. Every garden is in bloom!" : "Home with the honey. The whole garden is in bloom!";
+  $("show").textContent = won ? "Next garden" : "Show me";
+}
+function picker() {
+  $("place").textContent = `${at + 1}. ${G.name}`;
+  $("beds").innerHTML = LEVELS.map((l, k) => { const d = save.done.includes(k); return `<button style="--c:${GARDENS[l.garden].c}" data-k="${k}" aria-pressed="${k === at}" class="${d ? "done" : ""}" aria-label="Garden ${k + 1}, ${GARDENS[l.garden].name}${d ? ", finished" : ""}">${k + 1}</button>`; }).join("");
+}
+function load(i, from = []) {
+  at = i; L = LEVELS[i]; G = GARDENS[L.garden]; cells = new Set(L.path); won = demo = 0; helped = false; sparks = [];
+  line = [L.path[0]]; for (const m of from.slice(1)) { if (m === home() || line.includes(m) || why(m)) break; line.push(m); } // a saved line is flown again, so a bad one can't break anything
+  open = Object.fromEntries(L.path.map(c => [c, line.includes(c) ? 1 : 0]));
+  document.body.style.background = G.ground[1];
+  picker(); size(); tell(); keep();
+}
+
+// ---------- drawing helpers ----------
+function burst(i, n) {
+  if (still.matches) return;
+  const k = G.kinds[i % 3];
+  for (let j = 0; j < n; j++) { const a = Math.random() * TAU, v = S * (.8 + Math.random()); sparks.push({ x: px(i), y: py(i), u: Math.cos(a) * v, v: Math.sin(a) * v - S * .6, a, t: 0, c: j % 2 ? k.a : "#ffd04a" }); }
+}
+function blob(c, x, y, rx, ry, fill, turn = 0) { c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, turn, 0, TAU); c.fill(); }
+function leaf(c, x, y, a, len, wide, fill, vein) {
+  c.save(); c.translate(x, y); c.rotate(a);
+  c.fillStyle = fill; c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(len * .25, -wide, len * .75, -wide * .8, len, 0); c.bezierCurveTo(len * .75, wide * .8, len * .25, wide, 0, 0); c.fill();
+  if (vein) { c.strokeStyle = vein; c.lineWidth = Math.max(1, len * .03); c.lineCap = "round"; c.beginPath(); c.moveTo(len * .1, 0); c.lineTo(len * .85, 0);
+    for (let k = .3; k < .8; k += .2) { c.moveTo(len * k, 0); c.lineTo(len * (k + .13), -wide * .42); c.moveTo(len * k, 0); c.lineTo(len * (k + .13), wide * .42); } c.stroke(); }
+  c.restore();
+}
+function petals(c, n, len, wide, fill, skip = 0) {
+  c.fillStyle = fill; c.beginPath();
+  for (let i = 0; i < n - skip; i++) {
+    const a = i / n * TAU - Math.PI / 2, p = (r, t) => [Math.cos(a) * r - Math.sin(a) * t, Math.sin(a) * r + Math.cos(a) * t];
+    c.moveTo(0, 0); c.bezierCurveTo(...p(len * .35, -wide), ...p(len * 1.05, -wide * 1.1), ...p(len, 0)); c.bezierCurveTo(...p(len * 1.05, wide * 1.1), ...p(len * .35, wide), 0, 0);
+  }
+  c.fill();
+}
+function bloom(c, k, r, o, turn, left) { // o: 0 is a bud, 1 is fully open. left: petals a moonflower still has
+  c.save(); c.rotate(turn);
+  const wide = r * Math.sin(Math.PI / k.n) * (k.n < 7 ? 1.25 : 1.15);
+  if (left !== undefined && o < .5) {
+    petals(c, 12, r * .98, r * .27, "#fff7c9", 12 - Math.min(12, left)); petals(c, 12, r * .7, r * .13, "#ffd873", 12 - Math.min(12, left));
+    blob(c, 0, 0, r * .36, r * .36, "#40286f");
+  } else if (o < .06) {
+    petals(c, 5, r * .62, r * .27, G.stemDark); petals(c, 3, r * .47, r * .25, k.b); c.rotate(.5); petals(c, 3, r * .32, r * .18, k.a);
+  } else {
+    const q = r * mix(.5, 1, o);
+    petals(c, k.n, q, wide * o, k.b); c.rotate(Math.PI / k.n * .9 * o);
+    petals(c, k.n, q * .84, wide * .84 * o, k.a);
+    blob(c, 0, 0, r * .3, r * .3, "#0002"); blob(c, 0, -r * .03, r * .26, r * .26, k.eye);
+    for (let i = 0; i < 6; i++) blob(c, Math.cos(i * TAU / 6) * r * .15, Math.sin(i * TAU / 6) * r * .15 - r * .03, r * .04, r * .04, k.eye > "#a" ? "#d97a12" : "#ffd04a");
+  }
+  c.restore();
+}
+function hex(c, x, y, r) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.PI / 6; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); }
+
+// ---------- the painted background, drawn once ----------
+function paint() {
+  bg = document.createElement("canvas"); bg.width = cv.width; bg.height = cv.height;
+  const c = bg.getContext("2d"), d = cv.width / W, r = seeded(90 + L.garden * 7); c.scale(d, d);
+  const sky = c.createLinearGradient(0, 0, W * .4, H); sky.addColorStop(0, G.ground[0]); sky.addColorStop(1, G.ground[1]); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  if (L.garden === 1) { // glazed tiles
+    const t = S * .9; c.save(); c.translate(W / 2, H / 2); c.rotate(.5);
+    for (let y = -20; y < 20; y++) for (let x = -20; x < 20; x++) { c.fillStyle = r() < .5 ? "#ffffff10" : "#0a3f8a18"; c.beginPath(); c.roundRect(x * t + 3, y * t + 3, t - 6, t - 6, t * .1); c.fill(); if ((x + y) % 3 === 0) { c.save(); c.translate((x + .5) * t, (y + .5) * t); petals(c, 4, t * .34, t * .12, "#ffffff1c"); c.restore(); } }
+    c.restore();
+  } else for (let i = 0; i < W * H / 2600; i++) { // clover, or fallen petals by night
+    c.save(); c.translate(r() * W, r() * H); c.rotate(r() * TAU); const q = S * (.1 + r() * .12);
+    petals(c, 3, q, q * .5, i % 3 ? G.leaf + "55" : G.pad + "44"); c.restore();
+  }
+  if (G.night) for (let i = 0; i < 5; i++) blob(c, W * .72, H * .1, S * (3.6 - i * .6), S * (3.6 - i * .6), "#b9a6ff0d");
+  // the leaves round the edge
+  for (let ring = 0; ring < 2; ring++) for (let e = 0; e < 4; e++) { const long = e % 2 ? H : W;
+    for (let p = -S; p < long + S; p += S * .62) { const x = e === 1 ? W : e === 3 ? 0 : p, y = e === 0 ? 0 : e === 2 ? H : p, inn = [1.57, 3.14, -1.57, 0][e];
+      leaf(c, x, y, inn + (r() - .5) * 1.5, S * (ring ? .55 : .85) * (.8 + r() * .5) * (W < 860 ? .7 : 1.5), S * (W < 860 ? .17 : .36), ring ? G.leaf2 : G.leaf, ring ? G.leaf + "88" : ""); } }
+  if (W >= 860) for (const [x, y, k, q] of [[.985, .93, 0, 1.15], [.93, 1, 1, .8], [.99, .06, 2, .85], [.335, 1.0, 2, .75], [.01, .5, 1, .6]]) { c.save(); c.translate(W * x, H * y); c.save(); c.translate(0, S * .1); petals(c, G.kinds[k].n, S * q, S * q * .5, "#0003"); c.restore(); bloom(c, G.kinds[k], S * q, 1, r()); c.restore(); }
+  for (let i = 0; i < L.rows * L.cols; i++) if (cells.has(i)) { hex(c, px(i), py(i) + S * .07, S * .56); c.fillStyle = G.leaf; c.fill(); }
+  for (let i = 0; i < L.rows * L.cols; i++) if (cells.has(i)) { hex(c, px(i), py(i), S * .555); c.fillStyle = G.padEdge; c.fill(); hex(c, px(i), py(i), S * .515); c.fillStyle = G.pad; c.fill(); }
+  // what fills the gaps
+  for (let i = 0; i < L.rows * L.cols; i++) if (!cells.has(i)) rock(c, px(i), py(i), S * .4, i);
+}
+function rock(c, x, y, q, i) {
+  c.save(); c.translate(x, y); const t = i % 3;
+  if (t === 0) { blob(c, 0, q * .16, q * 1.02, q * .8, "#0004"); blob(c, 0, 0, q, q * .78, "#d6f3f0"); blob(c, 0, q * .06, q * .86, q * .64, "#3d8fd8"); blob(c, 0, q * .14, q * .76, q * .5, "#5fb6ee"); blob(c, -q * .3, -q * .08, q * .26, q * .07, "#e8fbff", -.2);
+    c.fillStyle = "#52b26a"; c.beginPath(); c.moveTo(q * .3, q * .2); c.arc(q * .3, q * .2, q * .27, .4, 5.7); c.fill(); c.translate(q * .26, q * .16); petals(c, 6, q * .17, q * .07, "#ffd1e6"); }
+  else if (t === 1) { const a = G.night ? ["#7d74c4", "#a69ee2", "#c8c2f3"] : ["#8d9bb0", "#bcc7d6", "#e2e9f0"]; blob(c, 0, q * .24, q, q * .62, "#0004"); blob(c, -q * .12, 0, q * .82, q * .64, a[0]); blob(c, -q * .16, -q * .08, q * .74, q * .54, a[1]); blob(c, -q * .3, -q * .22, q * .38, q * .22, a[2], -.3); blob(c, q * .52, q * .28, q * .38, q * .3, a[0]); blob(c, q * .49, q * .23, q * .32, q * .23, a[1]); leaf(c, -q * .6, q * .5, -.9, q * .5, q * .15, G.stem); leaf(c, -q * .6, q * .5, -1.9, q * .45, q * .14, G.stemDark); }
+  else { blob(c, q * .1, q * .5, q * .8, q * .3, "#0004"); for (const [u, v, z] of [[-.22, .1, 1], [.5, .38, .58]]) { c.save(); c.translate(q * u, q * v); c.scale(z, z); c.fillStyle = "#ffeccb"; c.beginPath(); c.roundRect(-q * .2, -q * .15, q * .4, q * .65, q * .16); c.fill(); c.fillStyle = "#d9b98a"; c.fillRect(-q * .2, -q * .02, q * .4, q * .13);
+      c.fillStyle = "#c73650"; c.beginPath(); c.moveTo(-q * .68, 0); c.bezierCurveTo(-q * .66, -q * 1.02, q * .66, -q * 1.02, q * .68, 0); c.quadraticCurveTo(0, q * .22, -q * .68, 0); c.fill(); c.fillStyle = "#ef5c66"; c.beginPath(); c.moveTo(-q * .62, -q * .1); c.bezierCurveTo(-q * .54, -q * .95, q * .4, -q * .95, q * .5, -q * .22); c.quadraticCurveTo(0, q * .02, -q * .62, -q * .1); c.fill(); blob(c, -q * .25, -q * .4, q * .13, q * .1, "#fff5e2"); blob(c, q * .2, -q * .5, q * .1, q * .07, "#fff5e2"); blob(c, q * .14, -q * .2, q * .09, q * .07, "#fff5e2"); c.restore(); } }
+  c.restore();
+}
+
+// ---------- things that move ----------
+function trail(pts) {
+  if (pts.length < 2) return;
+  const go = (dx, dy) => { g.beginPath(); g.moveTo(pts[0][0] + dx, pts[0][1] + dy);
+    for (let i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(pts[i][0] + dx, pts[i][1] + dy, (pts[i][0] + pts[i + 1][0]) / 2 + dx, (pts[i][1] + pts[i + 1][1]) / 2 + dy);
+    const e = pts[pts.length - 1]; g.lineTo(e[0] + dx, e[1] + dy); };
+  g.lineCap = g.lineJoin = "round";
+  const coat = (w, c, dx = 0, dy = 0) => { g.lineWidth = S * w; g.strokeStyle = c; go(S * dx, S * dy); g.stroke(); };
+  coat(.33, "#0003", .02, .07); coat(.32, "#8f4705"); coat(.26, "#f08c00"); coat(.2, "#ffb71b", -.01, -.02); coat(.05, "#ffe58c", -.035, -.055);
+  // a bright bead that runs along the honey
+  if (!still.matches) { g.setLineDash([S * .16, S * 2.6]); g.lineDashOffset = -clock * S * .9; coat(.07, "#fffbe0", -.03, -.05); g.setLineDash([]); }
+}
+function hive(x, y, happy) {
+  g.save(); g.translate(x, y); const q = S * .47, b = happy && !still.matches ? 1 + Math.sin(clock * 9) * .04 : 1; g.scale(b, b);
+  blob(g, 0, q * .72, q * .95, q * .34, "#0004");
+  for (const [v, w] of [[.5, .8], [.14, .95], [-.24, .85], [-.58, .58]]) { g.fillStyle = "#a85b08"; g.beginPath(); g.roundRect(-q * w, q * (v - .2), q * w * 2, q * .5, q * .25); g.fill(); g.fillStyle = "#f5a623"; g.beginPath(); g.roundRect(-q * w, q * (v - .24), q * w * 2, q * .43, q * .22); g.fill(); g.fillStyle = "#ffd566"; g.beginPath(); g.roundRect(-q * w * .82, q * (v - .19), q * w * 1.05, q * .12, q * .06); g.fill(); }
+  blob(g, 0, q * .36, q * .27, q * .3, "#5a2906"); blob(g, 0, q * .42, q * .19, q * .2, happy ? "#ffe58c" : "#2e1403");
+  g.restore();
+}
+function drawBee(x, y, a) {
+  const q = S * .36, f = still.matches ? .5 : Math.sin(clock * 48) * .5 + .5, hop = still.matches ? 0 : Math.sin(clock * 4) * S * .025;
+  blob(g, x + S * .07, y + S * .2, q * .85, q * .5, "#0004");
+  g.save(); g.translate(x, y - S * .09 + hop); g.rotate(a); if (Math.cos(a) < 0) g.scale(1, -1);
+  for (const s of [-1, 1]) { g.save(); g.translate(-q * .05, s * q * .3); g.rotate(s * mix(1.25, 1.75, f)); blob(g, q * .55, 0, q * .62, q * .33, "#ffffffd9"); blob(g, q * .5, -q * .06, q * .4, q * .16, "#bfe9ff"); g.restore(); }
+  g.fillStyle = "#40200a"; g.beginPath(); g.moveTo(-q * .85, -q * .15); g.lineTo(-q * 1.2, 0); g.lineTo(-q * .85, q * .15); g.fill();
+  blob(g, -q * .1, 0, q * .86, q * .62, "#40200a");
+  g.save(); g.beginPath(); g.ellipse(-q * .1, 0, q * .78, q * .54, 0, 0, TAU); g.clip(); g.fillStyle = "#ffc928"; g.fillRect(-q, -q, q * 2, q * 2); g.fillStyle = "#e8920a"; g.fillRect(-q, q * .22, q * 2, q); g.fillStyle = "#40200a"; g.fillRect(-q * .22, -q, q * .22, q * 2); g.fillRect(-q * .66, -q, q * .22, q * 2); blob(g, -q * .1, -q * .34, q * .55, q * .09, "#fff6c9aa"); g.restore();
+  g.strokeStyle = "#40200a"; g.lineWidth = q * .09; g.lineCap = "round"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(q * .75, s * q * .2); g.quadraticCurveTo(q * 1.05, s * q * .25, q * 1.18, s * q * .45); g.stroke(); blob(g, q * 1.18, s * q * .45, q * .09, q * .09, "#40200a"); }
+  blob(g, q * .58, 0, q * .42, q * .42, "#40200a"); blob(g, q * .57, 0, q * .34, q * .34, "#ffd95a");
+  for (const s of [-1, 1]) { blob(g, q * .7, s * q * .17, q * .11, q * .11, "#40200a"); blob(g, q * .73, s * q * .17 - q * .04, q * .04, q * .04, "#fff"); }
+  g.restore();
+}
+function breeze(x, y, d) {
+  g.save(); g.translate(x, y); g.rotate([0, 1, 2, 3, 4, 5][d] * TAU / 6);
+  const p = still.matches ? .5 : clock * .9 % 1; g.lineCap = g.lineJoin = "round";
+  g.fillStyle = "#fff"; g.strokeStyle = "#0b3b7a"; g.lineWidth = S * .05; g.beginPath(); const u = S * (.43 + p * .05); g.moveTo(u + S * .15, 0); g.lineTo(u, -S * .13); g.quadraticCurveTo(u + S * .04, 0, u, S * .13); g.closePath(); g.stroke(); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = S * .035; g.globalAlpha = still.matches ? .8 : Math.sin(p * Math.PI); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(S * (-.45 + p * .2), s * S * .36); g.quadraticCurveTo(S * (p * .2), s * S * .5, S * (.3 + p * .2), s * S * .24); g.stroke(); }
+  g.restore();
+}
+function frame(ms) {
+  const now = ms / 1000, dt = Math.min(.05, now - clock || 0); clock = now;
+  if (demo && now > demo) { demo = now + .13; if (won) demo = 0; else visit(L.path[line.length]); }
+  // the bee follows the line
+  const last = line[line.length - 1], tx = px(last), ty = py(last);
+  if (!bee) bee = { x: tx, y: ty, a: -1.1 };
+  const dx = tx - bee.x, dy = ty - bee.y, far = Math.hypot(dx, dy), e = still.matches ? 1 : 1 - Math.exp(-dt * 16);
+  bee.x += dx * e; bee.y += dy * e;
+  if (far > S * .08) { let t = Math.atan2(dy, dx) - bee.a; t = Math.atan2(Math.sin(t), Math.cos(t)); bee.a += t * Math.min(1, e * 1.4); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.scale(cv.width / W, cv.width / W);
+
+  if (!won) for (let d = 0; d < 6; d++) { const m = next(last, d); if (m >= 0 && !line.includes(m) && !why(m)) { hex(g, px(m), py(m), S * .5); g.strokeStyle = "#ffe58c"; g.lineWidth = S * .045; g.stroke(); } }
+  const stem = i => { if (i === home() || i === L.path[0]) return; const a = i * 1.7; for (let k = 0; k < 3; k++) leaf(g, px(i), py(i), a + k * 2.1, S * .47, S * .13, k % 2 ? G.stem : G.stemDark); };
+  L.path.forEach(stem);
+  const pts = line.map(i => [px(i), py(i)]); if (far > 1 && pts.length > 1) pts[pts.length - 1] = [bee.x, bee.y];
+  trail(pts);
+  blob(g, px(L.path[0]), py(L.path[0]), S * .25, S * .22, "#8f4705"); blob(g, px(L.path[0]), py(L.path[0]) - S * .01, S * .2, S * .17, "#ffb71b"); blob(g, px(L.path[0]) - S * .06, py(L.path[0]) - S * .07, S * .07, S * .035, "#fff3b8", -.4);
+
+  for (const i of L.path) {
+    const x = px(i), y = py(i), been = line.includes(i); if (i === L.path[0]) continue;
+    if (i === home()) { hive(x, y, won); continue; }
+    open[i] = still.matches ? +been : mix(open[i], +been, 1 - Math.exp(-dt * 9));
+    const o = open[i], n = L.order[i], left = L.time[i] === undefined ? undefined : Math.max(0, L.time[i] - line.length + 1);
+    const pop = o * (1 + Math.sin(o * Math.PI) * .35), r = S * (left !== undefined || n ? .39 : mix(.4, .37, o));
+    g.save(); g.translate(x, y);
+    if (G.night && (o > .5 || left)) { blob(g, 0, 0, S * .47, S * .47, "#ffffff14"); }
+    blob(g, S * .03, S * .08, r * mix(.55, .85, Math.max(o, left ? 1 : 0)), r * mix(.5, .8, Math.max(o, left ? 1 : 0)), "#0003");
+    const sway = still.matches ? 0 : Math.sin(clock * 1.6 + i) * .06;
+    bloom(g, G.kinds[(i * 7 + (i / L.cols | 0)) % 3], r, n && !been ? .8 : pop, i * .9 + sway, been ? undefined : left);
+    const label = n || (!been && left !== undefined ? left : "");
+    if (label !== "") { if (n) { blob(g, 0, S * .015, S * .185, S * .185, "#40200a"); blob(g, 0, 0, S * .155, S * .155, been ? "#ffb71b" : "#fff3cf"); } g.fillStyle = n ? "#40200a" : "#fff"; g.font = `800 ${S * .24}px "Baloo 2",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, 0, S * .02); }
+    g.restore();
+  }
+  for (const i in L.wind) breeze(px(+i), py(+i), L.wind[i]);
+  for (const p of sparks) { p.t += dt; p.v += S * 2.4 * dt; p.x += p.u * dt; p.y += p.v * dt; g.globalAlpha = Math.max(0, 1 - p.t); blob(g, p.x, p.y, S * .075, S * .04, p.c, p.a + p.t * 5); } g.globalAlpha = 1; sparks = sparks.filter(p => p.t < 1);
+  if (G.night) for (let i = 0; i < 16; i++) { const t = still.matches ? 0 : clock * .25, x = (Math.sin(i * 9.1 + t) * .5 + .5) * W, y = (Math.sin(i * 5.3 + t * 1.3) * .5 + .5) * H, z = Math.sin(t * 7 + i) * .5 + .5; g.globalAlpha = .15 + z * .2; blob(g, x, y, S * .11, S * .11, "#fff29a"); g.globalAlpha = .5 + z * .5; blob(g, x, y, S * .035, S * .035, "#fffbd0"); g.globalAlpha = 1; }
+  drawBee(bee.x, bee.y, bee.a);
+  requestAnimationFrame(frame);
+}
+
+// ---------- size, controls ----------
+function size() {
+  const d = Math.min(2, devicePixelRatio || 1), b = $("stage").getBoundingClientRect(); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  S = Math.max(20, Math.min(W < 860 ? 92 : 124, b.width / (L.cols + .62), b.height / ((L.rows - 1) * .866 + 1.25)));
+  X0 = b.left + (b.width - S * (L.cols - .5)) / 2; Y0 = b.top + (b.height - S * (L.rows - 1) * .866) / 2;
+  bee = null; paint();
+}
+let held = null;
+const near = (x, y) => { let best = -1, far = S * .5; for (const i of cells) { const q = Math.hypot(px(i) - x, py(i) - y); if (q < far) { far = q; best = i; } } return best; };
+cv.onpointerdown = e => { demo = 0; held = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); const m = near(...held); if (m >= 0) visit(m); };
+cv.onpointermove = e => { if (!held) return; const [x, y] = held, n = Math.ceil(Math.hypot(e.clientX - x, e.clientY - y) / (S * .2)) || 1; let was = near(x, y);
+  for (let k = 1; k <= n; k++) { const m = near(mix(x, e.clientX, k / n), mix(y, e.clientY, k / n)); if (m >= 0 && m !== was) { visit(m); was = m; } } held = [e.clientX, e.clientY]; };
+cv.onpointerup = cv.onpointercancel = () => held = null;
+const undo = () => { demo = won = 0; if (line.length > 1) { line.pop(); pluck(tune(line.length - 1) - 12, 0, .08); } if (line.length < 2) helped = false; tell(); keep(); };
+const mute = () => { save.sound = !save.sound; hush(); keep(); pluck(12); };
+const hush = () => { $("mute").setAttribute("aria-label", save.sound ? "Turn sound off" : "Turn sound on"); $("mute").className = save.sound ? "" : "off"; };
+$("undo").onclick = undo; $("again").onclick = () => load(at);
+$("mute").onclick = mute;
+$("show").onclick = () => { if (won) load((at + 1) % LEVELS.length); else { load(at); helped = true; demo = clock + .3; } };
+$("beds").onclick = e => { const b = e.target.closest("button"); if (b) { const k = +b.dataset.k; load(k); $("beds").children[k].focus(); } };
+addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key.toLowerCase() === "m") return mute(); const d = { d: 0, x: 1, z: 2, a: 3, w: 4, e: 5, ArrowRight: 0, ArrowLeft: 3 }[e.key.length > 1 ? e.key : e.key.toLowerCase()];
+  if (e.key === "Backspace") { e.preventDefault(); undo(); } else if (d !== undefined) { demo = 0; const m = next(line[line.length - 1], d); if (m >= 0) visit(m); } });
+hush(); load(save.at, Array.isArray(save.line) ? save.line : []);
+new ResizeObserver(size).observe($("stage")); addEventListener("resize", size);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

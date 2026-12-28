@@ -3,7 +3,7 @@
 import { readFile } from 'node:fs/promises';
 const FILE = new URL('../../index.html', import.meta.url);
 const PEEPHOLE = `
-window.hl = { LEVELS, load, visit, undo, why, get at() { return at; }, get line() { return [...line]; }, get won() { return !!won; }, get helped() { return helped; }, get say() { return $("say").textContent; }, get size() { return S; }, spot: i => [px(i), py(i)], saved: () => JSON.parse(localStorage.getItem(KEY)) };
+window.hl = { LEVELS, load, visit, undo, why, show, get menu() { return menu; }, get at() { return at; }, get line() { return [...line]; }, get won() { return !!won; }, check, get marked() { return marked; }, get say() { return $("say").textContent; }, get size() { return S; }, spot: i => [px(i), py(i)], saved: () => JSON.parse(localStorage.getItem(KEY)) };
 `;
 export async function open(page, url) {
   const html = await readFile(FILE, 'utf8'), end = html.lastIndexOf('}\n</script>');

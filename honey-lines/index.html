@@ -12,50 +12,74 @@
 html,body{height:100%}
 body{margin:0;background:var(--deep);color:#fff;font:600 17px/1.35 "Baloo 2",system-ui,sans-serif;overflow:hidden;transition:background .4s}
 #view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
-#ui{position:relative;height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;padding:12px 16px 14px;pointer-events:none;max-width:1240px;margin:auto}
-#ui button{pointer-events:auto}
-h1{grid-column:1/3;white-space:nowrap;font:400 clamp(36px,11.4vw,56px)/1.05 Modak,"Baloo 2",sans-serif;margin:0;color:var(--honey);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;letter-spacing:.01em}
-#top{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:6px 12px}
-h2{font:800 21px/1.1 "Baloo 2",system-ui,sans-serif;margin:0;text-shadow:0 2px 0 #0005}
-#mute{width:44px;min-height:44px;padding:9px;background:var(--cream);box-shadow:0 4px 0 #0004}#mute svg{display:block;fill:var(--ink)}#mute .on,#mute .no{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}#mute.off .on,#mute:not(.off) .no{display:none}
-#count{grid-column:2/-1}
-#say{grid-column:1/-1;margin:0;min-height:2.7em;text-shadow:0 2px 0 #0005}
-#count{background:var(--cream);color:var(--ink);border-radius:99px;padding:5px 16px;font-weight:800;box-shadow:0 4px 0 #0004;white-space:nowrap}
-#foot{display:grid;gap:10px}
-#acts,#beds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#beds{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px 8px}
-button{font:800 17px/1.1 "Baloo 2",system-ui,sans-serif;min-height:46px;border:0;border-radius:16px;padding:6px 8px;cursor:pointer;color:var(--ink);background:var(--honey);box-shadow:0 4px 0 #a85b08}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #a85b08}
+button{font:800 17px/1.1 "Baloo 2",system-ui,sans-serif;min-height:46px;border:0;border-radius:16px;padding:8px 20px;cursor:pointer;color:var(--ink);background:var(--honey);box-shadow:0 4px 0 #a85b08}
+button:active{transform:translateY(3px)}
 button:focus-visible{outline:4px solid #fff;outline-offset:2px}
-#beds button{position:relative;color:#fff;background:var(--c);box-shadow:0 0 0 2px #fff3,0 4px 0 2px #0005;font-size:19px;min-height:44px}
-#beds .done::after{content:"";position:absolute;right:5px;top:5px;width:13px;height:13px;border-radius:50% 50% 50% 0;transform:rotate(135deg);background:var(--honey);border:2px solid var(--ink)}
-#beds button[aria-pressed=true]{box-shadow:0 0 0 3px var(--cream),0 6px 0 2px #0005}
-#keys{display:none}
-/* side by side: computers, and phones held sideways */
-@media(min-width:860px),(min-width:560px) and (max-height:520px){
- #ui{grid-template:auto minmax(0,1fr) auto/minmax(270px,330px) minmax(0,1fr);padding:10px 14px;column-gap:16px;gap:6px 16px}
- #stage{grid-area:1/2/4/3}#foot{grid-row:3;gap:8px}h1{font-size:36px}#say{font-size:15px;min-height:0}
- #acts button{min-height:44px;font-size:15px;padding:4px}
+.icon{flex:none;width:44px;height:44px;min-height:44px;padding:9px;background:var(--cream);box-shadow:0 4px 0 #0005}
+.icon svg{display:block;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+h1{font:400 clamp(46px,13vw,104px)/.95 Modak,"Baloo 2",sans-serif;margin:0;color:var(--honey);-webkit-text-stroke:.13em var(--ink);paint-order:stroke fill;white-space:nowrap}
+h2{font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;margin:0}
+[hidden]{display:none!important}
+
+/* playing: the board has the whole window, apart from one slim row (or column) of buttons */
+#play{position:relative;height:100%;display:flex;flex-direction:column;gap:6px;padding:8px;pointer-events:none}
+#play.away{visibility:hidden}
+#bar{display:flex;align-items:center;gap:8px}#bar button{pointer-events:auto}
+#where{flex:1;line-height:1.1;text-shadow:0 2px 0 #0005}#where b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#where i{font-style:normal}
+@media(max-width:439px){#where i{display:none}}
+#stage{flex:1;align-self:stretch}
+#bar .full{display:none}
+#say{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:min(92%,560px);margin:0;padding:8px 18px;border-radius:16px;background:var(--cream);color:var(--ink);text-align:center;box-shadow:0 4px 0 #0005;opacity:0;transition:opacity .3s}
+#say.on{opacity:1}
+#next{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:94%;display:flex;gap:10px;pointer-events:auto}
+@media(orientation:landscape){
+ #play{flex-direction:row}#bar{flex-direction:column;width:56px}#where{flex:none;order:9;margin-top:auto;text-align:center;font-size:15px}#where b{font-size:26px}#where i{display:none}
+ #bar .full{display:block}#say{top:auto;bottom:12px}#next{bottom:12px}
 }
-@media(min-width:860px) and (min-height:521px){
- #ui{padding:32px 40px 28px;column-gap:24px}#top{row-gap:12px}#mute{grid-area:4/1;justify-self:start}
- h1{grid-column:1/-1;margin-bottom:8px;white-space:normal;font-size:104px;line-height:.78;-webkit-text-stroke-width:12px}h2{font-size:24px}#say{font-size:20px;min-height:4em}
- #foot{gap:14px}#acts button{min-height:50px;font-size:17px}#keys{display:block;margin:0;font-size:15px}
-}
-@media(min-width:860px) and (min-height:521px) and (max-height:680px){#ui{padding-block:18px}h1{grid-column:1/3;font-size:72px}#mute{grid-area:1/3;align-self:start}#say{min-height:2.7em;font-size:18px}}
+
+/* the menu */
+#menu{position:fixed;inset:0;overflow-y:auto;padding:max(20px,4vh) 16px 28px}
+#menu>div{max-width:1080px;margin:auto;display:grid;gap:14px}
+#head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}#head h1{margin-right:auto}
+#menu h2{margin-top:6px;text-shadow:0 2px 0 #0005}
+.beds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.beds button{display:flex;flex-direction:column;gap:6px;padding:12px;color:#fff;background:var(--c);box-shadow:0 0 0 2px #fff4,0 5px 0 2px #0006;text-align:left;font-size:16px}
+.beds svg{width:100%;aspect-ratio:1.55;display:block}.beds small{font-size:14px;font-weight:600}
+.beds [aria-current]{box-shadow:0 0 0 4px var(--honey),0 7px 0 3px #0006}
+#go{font-size:21px;min-height:54px;padding:8px 28px}
+@media(min-width:900px){.beds{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+dialog{border:0;border-radius:24px;padding:22px 24px;width:min(92vw,430px);background:var(--cream);color:var(--ink);box-shadow:0 8px 0 #0006}
+dialog::backdrop{background:#0008}
+dialog ul{margin:12px 0;padding-left:20px}dialog p{margin:0 0 14px;font-size:15px}dialog div{display:flex;flex-wrap:wrap;gap:10px}
+#mute.off .on,#mute:not(.off) .no{display:none}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="The garden. Draw a line from the bee through every flower to the hive."></canvas>
-<div id="ui">
- <div id="top"><h1>Honey Lines</h1><button id="mute" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.5 6q5.5 6 0 12"/><path class="no" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button><h2 id="place"></h2><div id="count"></div><p id="say" role="status"></p></div>
- <div id="stage"></div>
- <div id="foot">
-  <div id="acts"><button id="undo">Undo</button><button id="again">Start over</button><button id="show">Show me</button></div>
-  <div id="beds"></div>
-  <p id="keys">Drag from the bee, or fly with W E A D Z X. Backspace goes back, M mutes.</p>
+<main id="play" class="away">
+ <div id="bar">
+  <button class="icon" id="home" aria-label="Menu" title="Menu (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/></svg></button>
+  <div id="where"><b id="place"></b><span id="count"></span></div>
+  <button class="icon" id="undo" aria-label="Undo" title="Undo (Backspace)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L4 10l5 5M4.5 10H14a5 5 0 0 1 0 10h-3"/></svg></button>
+  <button class="icon" id="again" aria-label="Start over" title="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.5-5.4M17 2v5h-5"/></svg></button>
+  <button class="icon" id="check" aria-label="Check my line" title="Check my line (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21.5h4M9 18c0-3-3-4-3-8.5a6 6 0 0 1 12 0c0 4.5-3 5.5-3 8.5"/></svg></button>
+  <button class="icon" id="ask" aria-label="Help" title="Help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1-1.5 2.3M12 19v.1"/></svg></button>
+  <button class="icon full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
  </div>
-</div>
+ <div id="stage"></div>
+ <p id="say" role="status"></p>
+ <div id="next" hidden><button id="onward">Next garden</button><button id="back">Menu</button></div>
+</main>
+<section id="menu"><div>
+ <div id="head"><h1>Honey Lines</h1><button id="go"></button>
+  <button class="icon" id="mute" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#40200a" d="M3 9v6h4l5 4V5L7 9z"/><path class="on" d="M16 9q2.5 3 0 6M18.5 6.5q5 5.5 0 11"/><path class="no" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+  <button class="icon full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+ <h2>Warm up</h2><div class="beds" id="warm"></div>
+ <h2>Very hard</h2><div class="beds" id="hard"></div>
+</div></section>
+<dialog id="help" aria-labelledby="rules"><h2 id="rules"></h2><ul id="list"></ul><p id="keys"></p><div><button id="shut">Keep playing</button><button id="look">Check my line</button></div></dialog>
 <script>
 {
 // ---------- the gardens ----------
@@ -65,49 +89,53 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 //   time: the last stop at which a moonflower is still open
 // Every puzzle has exactly one answer. tests/puzzles.mjs checks that, so run it after any change here.
 const LEVELS = [
-  { tip: "Drag the bee through every flower with one line, then home to the hive.", garden: 0, cols: 3, rows: 4, path: [5, 2, 1, 0, 3, 4, 8, 11, 10, 7],
-    order: {}, wind: {}, time: {} },
-  { garden: 0, cols: 4, rows: 5, path: [17, 16, 12, 8, 4, 0, 1, 2, 3, 7, 11, 15, 19, 18, 14],
-    order: { 0: 1, 2: 2 }, wind: {}, time: {} },
-  { garden: 0, cols: 5, rows: 6, path: [28, 29, 24, 19, 18, 23, 27, 26, 25, 20, 15, 10, 5, 0, 1, 6, 11, 16, 21, 22, 17],
-    order: { 11: 3, 19: 1, 20: 2, 21: 4 }, wind: {}, time: {} },
   { garden: 0, cols: 5, rows: 7, path: [31, 30, 25, 20, 15, 10, 5, 0, 1, 2, 6, 11, 16, 21, 26, 32, 33, 28, 34, 29, 24, 19, 14, 9, 4],
     order: { 0: 1, 21: 2, 28: 4, 33: 3, 34: 5 }, wind: {}, time: {} },
-  { garden: 1, cols: 4, rows: 5, path: [1, 0, 4, 9, 8, 12, 16, 17, 18, 19, 15, 11, 7, 6, 10],
-    order: {}, wind: { 7: 3, 8: 1, 19: 5 }, time: {} },
-  { garden: 1, cols: 5, rows: 6, path: [20, 25, 26, 22, 21, 15, 10, 5, 0, 1, 2, 6, 12, 13, 18, 24, 19, 14, 9, 8, 3, 4],
-    order: {}, wind: { 1: 0, 5: 4, 9: 3, 12: 0, 24: 5 }, time: {} },
   { garden: 1, cols: 5, rows: 7, path: [32, 31, 30, 25, 20, 15, 10, 11, 12, 16, 22, 21, 26, 27, 33, 34, 29, 24, 18, 19, 14, 8, 9, 4, 3, 2, 1],
     order: {}, wind: { 4: 3, 14: 4, 22: 3, 24: 4, 26: 0, 27: 1, 34: 5 }, time: {} },
-  { garden: 2, cols: 4, rows: 6, path: [5, 1, 0, 4, 8, 12, 16, 20, 17, 18, 21, 22, 23, 19, 15, 11, 14, 13],
-    order: {}, wind: {}, time: { 0: 3, 8: 5, 12: 6, 18: 9 } },
   { garden: 2, cols: 5, rows: 7, path: [33, 34, 29, 24, 23, 28, 27, 32, 31, 30, 25, 26, 22, 16, 21, 20, 15, 10, 11, 6, 5, 0, 1, 2, 3, 8, 4],
     order: {}, wind: { 0: 0, 2: 0, 6: 3, 21: 3 }, time: { 23: 4, 24: 3, 30: 9, 31: 8 } },
-  { tip: "Everything at once: numbers in order, breezes and falling petals.", garden: 2, cols: 5, rows: 7, path: [5, 0, 1, 2, 6, 12, 11, 10, 15, 20, 25, 30, 31, 32, 27, 23, 18, 13, 8, 7, 3, 4, 9, 14, 19, 24, 29, 34, 33],
+  { garden: 2, cols: 5, rows: 7, path: [5, 0, 1, 2, 6, 12, 11, 10, 15, 20, 25, 30, 31, 32, 27, 23, 18, 13, 8, 7, 3, 4, 9, 14, 19, 24, 29, 34, 33],
     order: { 11: 1, 18: 2, 29: 3 }, wind: { 7: 5, 9: 2, 13: 5, 24: 1 }, time: { 1: 3, 10: 8, 11: 7 } },
+  { garden: 0, cols: 6, rows: 9, path: [23, 22, 16, 9, 10, 5, 4, 3, 2, 8, 15, 20, 21, 28, 34, 35, 41, 40, 46, 53, 52, 45, 44, 50, 43, 42, 36, 30, 24, 18, 12, 13, 6, 0, 1, 7, 14, 19, 26, 27, 33, 32, 38],
+    order: { 2: 3, 5: 2, 7: 10, 9: 1, 12: 8, 13: 9, 20: 4, 28: 5, 33: 11, 40: 6, 53: 7 }, wind: {}, time: {} },
+  { garden: 1, cols: 6, rows: 10, path: [49, 43, 44, 39, 32, 38, 37, 36, 42, 48, 54, 55, 50, 56, 51, 57, 58, 59, 53, 47, 46, 40, 41, 35, 29, 28, 21, 27, 20, 14, 19, 26, 31, 25, 24, 18, 12, 13, 7, 6, 0, 1, 2, 8, 3, 9, 10, 5, 11, 17, 22, 16],
+    order: {}, wind: { 2: 1, 13: 5, 17: 2, 19: 1, 26: 2, 28: 4, 51: 1, 55: 5 }, time: {} },
+  { garden: 2, cols: 6, rows: 10, path: [59, 53, 52, 57, 51, 56, 55, 49, 48, 42, 36, 30, 24, 25, 31, 32, 33, 28, 27, 26, 20, 19, 13, 12, 6, 0, 1, 7, 8, 2, 3, 4, 5, 11, 10, 9, 15, 21, 16, 17, 23, 29, 34, 41, 47, 46, 40, 39, 38, 44, 50, 43],
+    order: {}, wind: { 8: 4, 11: 3, 26: 5, 29: 2, 52: 2 }, time: { 27: 18, 30: 13, 51: 4 } },
+  { garden: 0, cols: 7, rows: 11, path: [56, 57, 64, 63, 70, 71, 72, 65, 66, 73, 74, 75, 76, 69, 68, 61, 60, 59, 52, 53, 54, 55, 48, 41, 34, 26, 20, 19, 12, 6, 5, 11, 10, 3, 2, 1, 0, 7, 14, 15, 21, 28, 29, 30, 31, 37, 36, 43, 35, 42, 49, 50, 44, 45, 46, 39, 32, 24, 23, 22, 16, 17, 18, 25],
+    order: { 19: 6, 20: 5, 23: 10, 31: 7, 35: 9, 43: 8, 59: 4, 64: 1, 71: 2, 76: 3 }, wind: { 14: 0, 22: 5, 66: 2 }, time: {} },
+  { garden: 1, cols: 7, rows: 11, path: [38, 31, 32, 25, 33, 39, 46, 45, 52, 59, 58, 51, 50, 44, 36, 30, 22, 23, 16, 15, 8, 9, 10, 18, 11, 4, 3, 2, 1, 0, 7, 14, 21, 28, 35, 42, 43, 49, 56, 63, 71, 72, 64, 65, 73, 74, 75, 67, 66, 60, 53, 61, 68, 69, 62, 54, 47, 40, 41, 34, 27, 26, 20, 12, 5, 6, 13],
+    order: { 8: 2, 12: 4, 25: 1, 68: 3 }, wind: { 10: 1, 11: 4, 16: 3, 23: 4, 26: 5, 27: 3, 40: 0, 41: 4, 42: 0, 43: 2, 58: 5, 60: 5, 61: 1, 65: 1, 66: 5, 72: 4 }, time: {} },
+  { garden: 2, cols: 7, rows: 12, path: [5, 6, 13, 12, 11, 18, 24, 32, 25, 26, 27, 34, 41, 48, 55, 62, 69, 76, 83, 82, 81, 80, 73, 65, 59, 66, 74, 75, 67, 68, 61, 54, 47, 40, 39, 46, 53, 52, 45, 44, 50, 58, 64, 72, 78, 71, 70, 63, 57, 49, 42, 43, 36, 37, 31, 30, 29, 28, 21, 15, 7, 0, 1, 2, 8, 16, 9, 3, 4, 10, 17, 23],
+    order: { 45: 3, 59: 2, 63: 4, 80: 1 }, wind: { 1: 0, 8: 1, 16: 5, 34: 1, 37: 5, 41: 2, 46: 1, 67: 0, 75: 4 }, time: { 18: 5, 48: 14, 62: 17 } },
 ];
 const GARDENS = [
-  { name: "Clover Lawn", tip: "Visit the numbered blooms in order, and every other flower on the way.",
+  { name: "Clover Lawn",
     c: "#19857a", ground: ["#2a9d8a", "#0f635f"], pad: "#48b99d", padEdge: "#1b8174", leaf: "#0c5552", leaf2: "#167a6c", stem: "#8bd46a", stemDark: "#3c9a55",
     kinds: [{ n: 9, w: .5, a: "#fff8ea", b: "#ffd9d2", eye: "#ffbf2e" }, { n: 5, w: 1, a: "#ff7f76", b: "#e2475a", eye: "#6b1e3c" }, { n: 7, w: .7, a: "#d9a8ff", b: "#a56be0", eye: "#ffe07a" }] },
-  { name: "Breezy Terrace", tip: "On a breezy flower, the bee can only leave the way the wind blows.",
+  { name: "Breezy Terrace",
     c: "#2374c4", ground: ["#4aa5e6", "#1c62b4"], pad: "#7cc6f2", padEdge: "#2f80cd", leaf: "#134f94", leaf2: "#2a7f78", stem: "#a5dc6c", stemDark: "#3a9a68",
     kinds: [{ n: 5, w: 1, a: "#ff8d5c", b: "#ea4f3b", eye: "#7a1f2b" }, { n: 11, w: .42, a: "#ffffff", b: "#dcecff", eye: "#ffb52b" }, { n: 6, w: .85, a: "#ff9ec4", b: "#e85a96", eye: "#fff0a8" }] },
-  { name: "Moonlight Bed", tip: "Moonflowers drop a petal with every stop. Reach them before the last one falls.",
+  { name: "Moonlight Bed",
     c: "#5a3fae", ground: ["#4c3a9c", "#1f1857"], pad: "#6853bd", padEdge: "#33277c", leaf: "#191248", leaf2: "#2c4a8a", stem: "#6fd0b4", stemDark: "#2f7f8d", night: true,
     kinds: [{ n: 8, w: .62, a: "#a9f0ff", b: "#5fb4ee", eye: "#fff6b8" }, { n: 5, w: .95, a: "#ff9ddb", b: "#cf57b7", eye: "#ffe58a" }, { n: 12, w: .4, a: "#e6dcff", b: "#a996f2", eye: "#ffcf5a" }] },
 ];
-const KEY = "honey-lines", TAU = Math.PI * 2;
+const KEY = "honey-lines", WARM = 4, TAU = Math.PI * 2; // the first WARM gardens are the easier ones
 const $ = id => document.getElementById(id), cv = $("view"), g = cv.getContext("2d");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-let at = 0, G, L, cells, line, open, S, X0, Y0, W, H, bg, bee, sparks = [], won = 0, demo = 0, helped = false, clock = 0;
+let at = 0, G, L, cells, line, open, S, U, X0, Y0, W, H, turn, bg, menu = true, bee, sparks = [], won = 0, marked = 0, clock = 0; // marked: how many cells of the line were right when it was checked
 
 // ---------- saving ----------
-let save = { v: 1, sound: true, at: 0, done: [], line: [] };
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) save = { ...save, ...s }; } catch {}
+let save = { v: 2, sound: true, at: 0, done: [], line: [] };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { // the first version had other gardens: its 4, 7, 9 and 10 are now 1 to 4
+    const now = { 3: 0, 6: 1, 8: 2, 9: 3 }; s.v = 2; s.done = [].concat(s.done).filter(k => k in now).map(k => now[k]);
+    if (s.at in now) s.at = now[s.at]; else { s.at = 0; s.line = []; }
+  }
+  if (s && s.v === 2) save = { ...save, ...s }; } catch {}
 if (!Array.isArray(save.done)) save.done = [];
 if (!LEVELS[save.at]) save.at = 0;
-const keep = () => { save.at = at; save.line = won || helped ? [] : line; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
+const keep = () => { save.at = at; save.line = won ? [] : line; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
 // ---------- sound ----------
 let audio;
@@ -129,7 +157,9 @@ const seeded = s => () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
 const steps = r => r % 2 ? [[0,1],[1,1],[1,0],[0,-1],[-1,0],[-1,1]] : [[0,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0]];
 const next = (i, d) => { const [a, b] = steps(i / L.cols | 0)[d], y = (i / L.cols | 0) + a, x = i % L.cols + b; return x < 0 || y < 0 || x >= L.cols || y >= L.rows ? -1 : y * L.cols + x; };
 const heading = (a, b) => [0,1,2,3,4,5].find(d => next(a, d) === b);
-const px = i => X0 + (i % L.cols + ((i / L.cols | 0) % 2) / 2) * S, py = i => Y0 + (i / L.cols | 0) * S * .866;
+// On a wide window the board is turned on its side, so that it fills the space either way.
+const along = i => i % L.cols + (i / L.cols | 0) % 2 / 2, down = i => (i / L.cols | 0) * .866;
+const px = i => X0 + (turn ? down(i) : along(i)) * S, py = i => Y0 + (turn ? along(i) : down(i)) * S;
 const home = () => L.path[L.path.length - 1];
 
 // ---------- rules ----------
@@ -146,29 +176,52 @@ function why(m) { // the reason the bee can't fly to m, or "" if it can
 function visit(m) {
   const k = line.indexOf(m);
   if (won) return;
-  if (k >= 0) { if (k < line.length - 1) { line.length = k + 1; pluck(tune(k) - 12, 0, .08); if (!k) helped = false; tell(); keep(); } return; }
+  if (k >= 0) { if (k < line.length - 1) { line.length = k + 1; pluck(tune(k) - 12, 0, .08); tell(); keep(); } return; }
   const no = why(m);
   if (no) { if (no !== "no") { tell(no); pluck(-14, 0, .12, "sine"); } return; }
   line.push(m); burst(m, 7); pluck(tune(line.length - 2));
-  if (m === home()) { won = clock; for (const i of line) burst(i, 5); fanfare(); if (!helped && !save.done.includes(at)) save.done.push(at); picker(); }
+  if (m === home()) { won = clock; const w = at; setTimeout(() => { if (won && at === w) $("next").hidden = false; }, still.matches ? 0 : 1100); for (const i of line) burst(i, 5); fanfare(); if (!save.done.includes(at)) save.done.push(at); }
   tell(); keep();
 }
-function tell(text) {
-  const all = L.path.length - 2, n = line.filter(i => i !== L.path[0] && i !== home()).length, every = save.done.length === LEVELS.length;
-  $("count").textContent = `${n} of ${all} flowers`;
-  $("say").textContent = !won ? text || L.tip || G.tip : helped ? "That's the way home. Press Start over to try it yourself." : every ? "Home with the honey. Every garden is in bloom!" : "Home with the honey. The whole garden is in bloom!";
-  $("show").textContent = won ? "Next garden" : "Show me";
+const rules = l => ["Draw one line through every flower, then home to the hive.", Object.keys(l.order).length && "Visit the numbered blooms in order.",
+  Object.keys(l.wind).length && "From a breezy flower, leave the way the arrow points.", Object.keys(l.time).length && "Reach each moonflower before its last petal falls. It drops one at every stop."].filter(Boolean);
+// Compares the line with the answer: marks the part that is right, and the first mistake if there is one.
+function check() {
+  if (menu || won) return;
+  if (line.length < 2) return tell("Draw some of your line first, then I can check it.");
+  marked = 0; while (marked < line.length && line[marked] === L.path[marked]) marked++;
+  const n = marked - 1;
+  if (marked === line.length) { tell("All correct so far. Keep going!", true); pluck(12); pluck(16, .1); }
+  else { tell(n ? `${n === 1 ? "The green flower is" : `All ${n} green flowers are`} right. The red cross is a mistake.` : "The very first move is a mistake.", true); pluck(4); pluck(-3, .14); }
 }
-function picker() {
-  $("place").textContent = `${at + 1}. ${G.name}`;
-  $("beds").innerHTML = LEVELS.map((l, k) => { const d = save.done.includes(k); return `<button style="--c:${GARDENS[l.garden].c}" data-k="${k}" aria-pressed="${k === at}" class="${d ? "done" : ""}" aria-label="Garden ${k + 1}, ${GARDENS[l.garden].name}${d ? ", finished" : ""}">${k + 1}</button>`; }).join("");
+let quiet;
+function tell(text, long) { // text: something to say. Without it, only the count changes.
+  if (marked && (line.length < marked || (line.length === marked || line[marked] === L.path[marked]) && !long)) marked = 0; // the marks go once the mistake does
+  const all = L.path.length - 2, n = line.filter(i => i !== L.path[0] && i !== home()).length;
+  $("place").innerHTML = `${at + 1}<i>. ${G.name}</i>`; $("count").textContent = W > H || W < 440 ? `${n}/${all}` : `${n} of ${all} flowers`;
+  if (won) text = save.done.length === LEVELS.length ? "Home with the honey. Every garden is in bloom!" : "Home with the honey!"; else $("next").hidden = true;
+  if (text) $("say").textContent = text;
+  clearTimeout(quiet); $("say").classList.toggle("on", !!text && !(won && W > H)); if (text) quiet = setTimeout(() => $("say").classList.remove("on"), long ? 6000 : 2600);
+}
+function thumb(l, done) { // a tiny map for the menu. Finished gardens are in bloom.
+  const b = GARDENS[l.garden], w = (l.rows - 1) * .866 + 1.2, h = l.cols + .7, last = l.path[l.path.length - 1];
+  return `<svg viewBox="-.6 -.6 ${w} ${h}" aria-hidden="true">` + l.path.map((i, n) => { const y = i / l.cols | 0, x = i % l.cols + y % 2 / 2; return `<circle cx="${(y * .866).toFixed(2)}" cy="${x}" r="${i === last ? .5 : .4}" fill="${i === last || !n ? "#ffb71b" : done ? b.kinds[i % 3].a : b.pad}"/>`; }).join("") + "</svg>";
+}
+function cards() {
+  const card = (l, k) => { const d = save.done.includes(k); return `<button style="--c:${GARDENS[l.garden].c}" data-k="${k}"${k === at ? ' aria-current="true"' : ""}>${thumb(l, d)}<span>${k + 1}. ${GARDENS[l.garden].name}<br><small>${d ? "In bloom" : l.path.length - 2 + " flowers"}</small></span></button>`; }, all = LEVELS.map(card);
+  $("warm").innerHTML = all.slice(0, WARM).join(""); $("hard").innerHTML = all.slice(WARM).join("");
+  $("go").textContent = line.length > 1 && !won ? `Carry on with garden ${at + 1}` : `Play garden ${at + 1}`;
+}
+function show(m) { // true for the menu, false for the garden
+  menu = m; $("menu").hidden = !m; $("play").classList.toggle("away", m); if (m) { if (won) load((at + 1) % LEVELS.length); cards(); $("menu").scrollTop = 0; } else document.activeElement?.blur();
+  size(); if (!m) tell(line.length > 1 ? "" : rules(L).slice(L.garden || Object.keys(L.order).length ? 1 : 0).join(" "), true);
 }
 function load(i, from = []) {
-  at = i; L = LEVELS[i]; G = GARDENS[L.garden]; cells = new Set(L.path); won = demo = 0; helped = false; sparks = [];
+  at = i; L = LEVELS[i]; G = GARDENS[L.garden]; cells = new Set(L.path); won = marked = 0; sparks = [];
   line = [L.path[0]]; for (const m of from.slice(1)) { if (m === home() || line.includes(m) || why(m)) break; line.push(m); } // a saved line is flown again, so a bad one can't break anything
   open = Object.fromEntries(L.path.map(c => [c, line.includes(c) ? 1 : 0]));
   document.body.style.background = G.ground[1];
-  picker(); size(); tell(); keep();
+  size(); tell(); keep();
 }
 
 // ---------- drawing helpers ----------
@@ -210,7 +263,14 @@ function bloom(c, k, r, o, turn, left) { // o: 0 is a bud, 1 is fully open. left
   }
   c.restore();
 }
-function hex(c, x, y, r) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + Math.PI / 6; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); }
+// Flowers that aren't changing are drawn once and stamped, which keeps big gardens smooth on phones.
+const stamps = new Map();
+function stamp(key, r, draw) {
+  let s = stamps.get(key); const h = r * 1.3;
+  if (!s) { const d = cv.width / W; s = document.createElement("canvas"); s.width = s.height = Math.ceil(h * 2 * d); const c = s.getContext("2d"); c.scale(d, d); c.translate(h, h); draw(c); stamps.set(key, s); }
+  g.drawImage(s, -h, -h, h * 2, h * 2);
+}
+function hex(c, x, y, r) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + (turn ? 0 : Math.PI / 6); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); }
 
 // ---------- the painted background, drawn once ----------
 function paint() {
@@ -218,23 +278,25 @@ function paint() {
   const c = bg.getContext("2d"), d = cv.width / W, r = seeded(90 + L.garden * 7); c.scale(d, d);
   const sky = c.createLinearGradient(0, 0, W * .4, H); sky.addColorStop(0, G.ground[0]); sky.addColorStop(1, G.ground[1]); c.fillStyle = sky; c.fillRect(0, 0, W, H);
   if (L.garden === 1) { // glazed tiles
-    const t = S * .9; c.save(); c.translate(W / 2, H / 2); c.rotate(.5);
+    const t = U * .9; c.save(); c.translate(W / 2, H / 2); c.rotate(.5);
     for (let y = -20; y < 20; y++) for (let x = -20; x < 20; x++) { c.fillStyle = r() < .5 ? "#ffffff10" : "#0a3f8a18"; c.beginPath(); c.roundRect(x * t + 3, y * t + 3, t - 6, t - 6, t * .1); c.fill(); if ((x + y) % 3 === 0) { c.save(); c.translate((x + .5) * t, (y + .5) * t); petals(c, 4, t * .34, t * .12, "#ffffff1c"); c.restore(); } }
     c.restore();
   } else for (let i = 0; i < W * H / 2600; i++) { // clover, or fallen petals by night
-    c.save(); c.translate(r() * W, r() * H); c.rotate(r() * TAU); const q = S * (.1 + r() * .12);
+    c.save(); c.translate(r() * W, r() * H); c.rotate(r() * TAU); const q = U * (.1 + r() * .12);
     petals(c, 3, q, q * .5, i % 3 ? G.leaf + "55" : G.pad + "44"); c.restore();
   }
-  if (G.night) for (let i = 0; i < 5; i++) blob(c, W * .72, H * .1, S * (3.6 - i * .6), S * (3.6 - i * .6), "#b9a6ff0d");
+  if (G.night) for (let i = 0; i < 5; i++) blob(c, W * .72, H * .1, U * (3.6 - i * .6), U * (3.6 - i * .6), "#b9a6ff0d");
   // the leaves round the edge
   for (let ring = 0; ring < 2; ring++) for (let e = 0; e < 4; e++) { const long = e % 2 ? H : W;
-    for (let p = -S; p < long + S; p += S * .62) { const x = e === 1 ? W : e === 3 ? 0 : p, y = e === 0 ? 0 : e === 2 ? H : p, inn = [1.57, 3.14, -1.57, 0][e];
-      leaf(c, x, y, inn + (r() - .5) * 1.5, S * (ring ? .55 : .85) * (.8 + r() * .5) * (W < 860 ? .7 : 1.5), S * (W < 860 ? .17 : .36), ring ? G.leaf2 : G.leaf, ring ? G.leaf + "88" : ""); } }
-  if (W >= 860) for (const [x, y, k, q] of [[.985, .93, 0, 1.15], [.93, 1, 1, .8], [.99, .06, 2, .85], [.335, 1.0, 2, .75], [.01, .5, 1, .6]]) { c.save(); c.translate(W * x, H * y); c.save(); c.translate(0, S * .1); petals(c, G.kinds[k].n, S * q, S * q * .5, "#0003"); c.restore(); bloom(c, G.kinds[k], S * q, 1, r()); c.restore(); }
+    for (let p = -U; p < long + U; p += U * .62) { const x = e === 1 ? W : e === 3 ? 0 : p, y = e === 0 ? 0 : e === 2 ? H : p, inn = [1.57, 3.14, -1.57, 0][e];
+      leaf(c, x, y, inn + (r() - .5) * 1.5, U * (ring ? .55 : .85) * (.8 + r() * .5) * (W < 860 ? .8 : 1.2), U * (W < 860 ? .17 : .3), ring ? G.leaf2 : G.leaf, ring ? G.leaf + "88" : ""); } }
+  if (W >= 860) for (const [x, y, k, q] of [[.985, .93, 0, 1.15], [.93, 1, 1, .8], [.99, .06, 2, .85], [.01, .5, 1, .6]]) { c.save(); c.translate(W * x, H * y); c.save(); c.translate(0, U * .1); petals(c, G.kinds[k].n, U * q, U * q * .5, "#0003"); c.restore(); bloom(c, G.kinds[k], U * q, 1, r()); c.restore(); }
+  if (menu) return;
   for (let i = 0; i < L.rows * L.cols; i++) if (cells.has(i)) { hex(c, px(i), py(i) + S * .07, S * .56); c.fillStyle = G.leaf; c.fill(); }
   for (let i = 0; i < L.rows * L.cols; i++) if (cells.has(i)) { hex(c, px(i), py(i), S * .555); c.fillStyle = G.padEdge; c.fill(); hex(c, px(i), py(i), S * .515); c.fillStyle = G.pad; c.fill(); }
   // what fills the gaps
   for (let i = 0; i < L.rows * L.cols; i++) if (!cells.has(i)) rock(c, px(i), py(i), S * .4, i);
+  for (const i of L.path) if (i !== home() && i !== L.path[0]) for (let k = 0; k < 3; k++) leaf(c, px(i), py(i), i * 1.7 + k * 2.1, S * .47, S * .13, k % 2 ? G.stem : G.stemDark);
 }
 function rock(c, x, y, q, i) {
   c.save(); c.translate(x, y); const t = i % 3;
@@ -278,16 +340,26 @@ function drawBee(x, y, a) {
   for (const s of [-1, 1]) { blob(g, q * .7, s * q * .17, q * .11, q * .11, "#40200a"); blob(g, q * .73, s * q * .17 - q * .04, q * .04, q * .04, "#fff"); }
   g.restore();
 }
+function badge(i, good, small) { // a tick on each right flower, biggest on the last, and a cross on the first wrong one
+  const x = px(i), y = py(i), z = Math.max(S, 64), r = z * (small ? .115 : .19), c = good ? "#128a4a" : "#e01f35", p = still.matches ? 0 : Math.sin(clock * 6) * .02;
+  g.lineCap = g.lineJoin = "round"; if (!small) for (const [w, k] of [[.12, "#fff"], [.065, c]]) { hex(g, x, y, S * (.47 + p)); g.lineWidth = S * w; g.strokeStyle = k; g.stroke(); }
+  const u = x + S * .3, v = y - S * .3; blob(g, u, v, r * 1.22, r * 1.22, "#fff"); blob(g, u, v, r, r, c);
+  g.strokeStyle = "#fff"; g.lineWidth = r * .32; g.beginPath(); const q = r * .42;
+  if (good) { g.moveTo(u - q, v); g.lineTo(u - q * .2, v + q * .8); g.lineTo(u + q * 1.1, v - q * .8); } else { g.moveTo(u - q, v - q); g.lineTo(u + q, v + q); g.moveTo(u + q, v - q); g.lineTo(u - q, v + q); }
+  g.stroke();
+}
 function breeze(x, y, d) {
-  g.save(); g.translate(x, y); g.rotate([0, 1, 2, 3, 4, 5][d] * TAU / 6);
+  g.save(); g.translate(x, y); g.rotate(turn ? TAU / 4 - d * TAU / 6 : d * TAU / 6);
   const p = still.matches ? .5 : clock * .9 % 1; g.lineCap = g.lineJoin = "round";
-  g.fillStyle = "#fff"; g.strokeStyle = "#0b3b7a"; g.lineWidth = S * .05; g.beginPath(); const u = S * (.43 + p * .05); g.moveTo(u + S * .15, 0); g.lineTo(u, -S * .13); g.quadraticCurveTo(u + S * .04, 0, u, S * .13); g.closePath(); g.stroke(); g.fill();
+  g.fillStyle = "#fff"; g.strokeStyle = "#0b3b7a"; g.lineWidth = S * .05; g.beginPath(); const u = S * (.43 + p * .05), z = Math.max(S, 72); g.moveTo(u + z * .15, 0); g.lineTo(u, -z * .13); g.quadraticCurveTo(u + z * .04, 0, u, z * .13); g.closePath(); g.stroke(); g.fill();
   g.strokeStyle = "#fff"; g.lineWidth = S * .035; g.globalAlpha = still.matches ? .8 : Math.sin(p * Math.PI); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(S * (-.45 + p * .2), s * S * .36); g.quadraticCurveTo(S * (p * .2), s * S * .5, S * (.3 + p * .2), s * S * .24); g.stroke(); }
   g.restore();
 }
+function fireflies() {
+  if (G.night) for (let i = 0; i < 16; i++) { const t = still.matches ? 0 : clock * .25, x = (Math.sin(i * 9.1 + t) * .5 + .5) * W, y = (Math.sin(i * 5.3 + t * 1.3) * .5 + .5) * H, z = Math.sin(t * 7 + i) * .5 + .5; g.globalAlpha = .15 + z * .2; blob(g, x, y, U * .11, U * .11, "#fff29a"); g.globalAlpha = .5 + z * .5; blob(g, x, y, U * .035, U * .035, "#fffbd0"); g.globalAlpha = 1; }
+}
 function frame(ms) {
   const now = ms / 1000, dt = Math.min(.05, now - clock || 0); clock = now;
-  if (demo && now > demo) { demo = now + .13; if (won) demo = 0; else visit(L.path[line.length]); }
   // the bee follows the line
   const last = line[line.length - 1], tx = px(last), ty = py(last);
   if (!bee) bee = { x: tx, y: ty, a: -1.1 };
@@ -295,11 +367,15 @@ function frame(ms) {
   bee.x += dx * e; bee.y += dy * e;
   if (far > S * .08) { let t = Math.atan2(dy, dx) - bee.a; t = Math.atan2(Math.sin(t), Math.cos(t)); bee.a += t * Math.min(1, e * 1.4); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bg, 0, 0); g.scale(cv.width / W, cv.width / W);
+  if (menu) { fireflies(); if (!still.matches) { const t = clock * .35, s = S; S = U; drawBee(W * (.5 + .47 * Math.sin(t)), H * (.5 + .42 * Math.sin(t * 1.7)), Math.atan2(H * .714 * Math.cos(t * 1.7), W * .47 * Math.cos(t))); S = s; } requestAnimationFrame(frame); return; }
 
   if (!won) for (let d = 0; d < 6; d++) { const m = next(last, d); if (m >= 0 && !line.includes(m) && !why(m)) { hex(g, px(m), py(m), S * .5); g.strokeStyle = "#ffe58c"; g.lineWidth = S * .045; g.stroke(); } }
-  const stem = i => { if (i === home() || i === L.path[0]) return; const a = i * 1.7; for (let k = 0; k < 3; k++) leaf(g, px(i), py(i), a + k * 2.1, S * .47, S * .13, k % 2 ? G.stem : G.stemDark); };
-  L.path.forEach(stem);
   const pts = line.map(i => [px(i), py(i)]); if (far > 1 && pts.length > 1) pts[pts.length - 1] = [bee.x, bee.y];
+  if (marked) { // every right cell turns green and is joined by a green line. The first wrong step is red.
+    for (let k = 0; k < marked; k++) { const x = px(line[k]), y = py(line[k]); hex(g, x, y, S * .54); g.fillStyle = "#eafff0"; g.fill(); hex(g, x, y, S * .49); g.fillStyle = "#22b45f"; g.fill(); }
+    g.lineCap = g.lineJoin = "round"; const edge = (from, to, c, w = .48) => { g.beginPath(); for (let k = from; k < to; k++) g.lineTo(...pts[k]); g.lineWidth = S * w; g.strokeStyle = c; g.stroke(); };
+    if (marked < pts.length) edge(marked - 1, marked + 1, "#ff2d3f"); edge(0, marked, "#eafff0"); edge(0, marked, "#22b45f", .4);
+  }
   trail(pts);
   blob(g, px(L.path[0]), py(L.path[0]), S * .25, S * .22, "#8f4705"); blob(g, px(L.path[0]), py(L.path[0]) - S * .01, S * .2, S * .17, "#ffb71b"); blob(g, px(L.path[0]) - S * .06, py(L.path[0]) - S * .07, S * .07, S * .035, "#fff3b8", -.4);
 
@@ -313,15 +389,18 @@ function frame(ms) {
     if (G.night && (o > .5 || left)) { blob(g, 0, 0, S * .47, S * .47, "#ffffff14"); }
     blob(g, S * .03, S * .08, r * mix(.55, .85, Math.max(o, left ? 1 : 0)), r * mix(.5, .8, Math.max(o, left ? 1 : 0)), "#0003");
     const sway = still.matches ? 0 : Math.sin(clock * 1.6 + i) * .06;
-    bloom(g, G.kinds[(i * 7 + (i / L.cols | 0)) % 3], r, n && !been ? .8 : pop, i * .9 + sway, been ? undefined : left);
+    const kind = (i * 7 + (i / L.cols | 0)) % 3, k = G.kinds[kind], wide = n && !been ? .8 : pop, fixed = o > .99 ? 1 : n && !been ? .8 : o < .01 ? 0 : -1;
+    if (fixed < 0 || (left !== undefined && !been)) bloom(g, k, r, wide, i * .9 + sway, been ? undefined : left);
+    else { g.save(); g.rotate(i * .9 + sway); const q = S * (L.time[i] !== undefined || n ? .39 : fixed ? .37 : .4); stamp([kind, fixed, n ? 1 : 0, q | 0].join(), q, c => bloom(c, k, q, fixed, 0)); g.restore(); }
     const label = n || (!been && left !== undefined ? left : "");
-    if (label !== "") { if (n) { blob(g, 0, S * .015, S * .185, S * .185, "#40200a"); blob(g, 0, 0, S * .155, S * .155, been ? "#ffb71b" : "#fff3cf"); } g.fillStyle = n ? "#40200a" : "#fff"; g.font = `800 ${S * .24}px "Baloo 2",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, 0, S * .02); }
+    if (label !== "") { const z = Math.max(S, 64); if (n) { blob(g, 0, z * .015, z * .185, z * .185, "#40200a"); blob(g, 0, 0, z * .155, z * .155, been ? "#ffb71b" : "#fff3cf"); } g.fillStyle = n ? "#40200a" : "#fff"; g.font = `800 ${z * (label > 9 ? .21 : .24)}px "Baloo 2",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, 0, z * .02); }
     g.restore();
   }
   for (const i in L.wind) breeze(px(+i), py(+i), L.wind[i]);
   for (const p of sparks) { p.t += dt; p.v += S * 2.4 * dt; p.x += p.u * dt; p.y += p.v * dt; g.globalAlpha = Math.max(0, 1 - p.t); blob(g, p.x, p.y, S * .075, S * .04, p.c, p.a + p.t * 5); } g.globalAlpha = 1; sparks = sparks.filter(p => p.t < 1);
-  if (G.night) for (let i = 0; i < 16; i++) { const t = still.matches ? 0 : clock * .25, x = (Math.sin(i * 9.1 + t) * .5 + .5) * W, y = (Math.sin(i * 5.3 + t * 1.3) * .5 + .5) * H, z = Math.sin(t * 7 + i) * .5 + .5; g.globalAlpha = .15 + z * .2; blob(g, x, y, S * .11, S * .11, "#fff29a"); g.globalAlpha = .5 + z * .5; blob(g, x, y, S * .035, S * .035, "#fffbd0"); g.globalAlpha = 1; }
+  fireflies();
   drawBee(bee.x, bee.y, bee.a);
+  if (marked) { for (let k = 1; k < marked; k++) badge(line[k], true, k < marked - 1); if (marked < line.length) badge(line[marked], false); }
   requestAnimationFrame(frame);
 }
 
@@ -329,26 +408,37 @@ function frame(ms) {
 function size() {
   const d = Math.min(2, devicePixelRatio || 1), b = $("stage").getBoundingClientRect(); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * d); cv.height = Math.round(H * d);
-  S = Math.max(20, Math.min(W < 860 ? 92 : 124, b.width / (L.cols + .62), b.height / ((L.rows - 1) * .866 + 1.25)));
-  X0 = b.left + (b.width - S * (L.cols - .5)) / 2; Y0 = b.top + (b.height - S * (L.rows - 1) * .866) / 2;
+  turn = b.width > b.height; U = Math.max(44, Math.min(100, Math.min(W, H) * .12));
+  const wide = L.cols - .5, tall = (L.rows - 1) * .866; // from the first cell's middle to the last one's
+  S = Math.max(20, Math.min(190, turn ? Math.min(b.width / (tall + 1.2), b.height / (wide + 1.1)) : Math.min(b.width / (wide + 1.05), b.height / (tall + 1.25))));
+  X0 = b.left + (b.width - S * (turn ? tall : wide)) / 2; Y0 = b.top + (b.height - S * (turn ? wide : tall)) / 2; stamps.clear();
   bee = null; paint();
 }
 let held = null;
 const near = (x, y) => { let best = -1, far = S * .5; for (const i of cells) { const q = Math.hypot(px(i) - x, py(i) - y); if (q < far) { far = q; best = i; } } return best; };
-cv.onpointerdown = e => { demo = 0; held = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); const m = near(...held); if (m >= 0) visit(m); };
+cv.onpointerdown = e => { if (menu) return; if (!won) $("say").classList.remove("on"); held = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); const m = near(...held); if (m >= 0) visit(m); };
 cv.onpointermove = e => { if (!held) return; const [x, y] = held, n = Math.ceil(Math.hypot(e.clientX - x, e.clientY - y) / (S * .2)) || 1; let was = near(x, y);
   for (let k = 1; k <= n; k++) { const m = near(mix(x, e.clientX, k / n), mix(y, e.clientY, k / n)); if (m >= 0 && m !== was) { visit(m); was = m; } } held = [e.clientX, e.clientY]; };
 cv.onpointerup = cv.onpointercancel = () => held = null;
-const undo = () => { demo = won = 0; if (line.length > 1) { line.pop(); pluck(tune(line.length - 1) - 12, 0, .08); } if (line.length < 2) helped = false; tell(); keep(); };
+const undo = () => { won = 0; if (line.length > 1) { line.pop(); pluck(tune(line.length - 1) - 12, 0, .08); } tell(); keep(); };
 const mute = () => { save.sound = !save.sound; hush(); keep(); pluck(12); };
-const hush = () => { $("mute").setAttribute("aria-label", save.sound ? "Turn sound off" : "Turn sound on"); $("mute").className = save.sound ? "" : "off"; };
-$("undo").onclick = undo; $("again").onclick = () => load(at);
-$("mute").onclick = mute;
-$("show").onclick = () => { if (won) load((at + 1) % LEVELS.length); else { load(at); helped = true; demo = clock + .3; } };
-$("beds").onclick = e => { const b = e.target.closest("button"); if (b) { const k = +b.dataset.k; load(k); $("beds").children[k].focus(); } };
-addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key.toLowerCase() === "m") return mute(); const d = { d: 0, x: 1, z: 2, a: 3, w: 4, e: 5, ArrowRight: 0, ArrowLeft: 3 }[e.key.length > 1 ? e.key : e.key.toLowerCase()];
-  if (e.key === "Backspace") { e.preventDefault(); undo(); } else if (d !== undefined) { demo = 0; const m = next(line[line.length - 1], d); if (m >= 0) visit(m); } });
-hush(); load(save.at, Array.isArray(save.line) ? save.line : []);
+const hush = () => { $("mute").setAttribute("aria-label", save.sound ? "Turn sound off" : "Turn sound on"); $("mute").classList.toggle("off", !save.sound); };
+$("undo").onclick = undo; $("again").onclick = () => load(at); $("mute").onclick = mute;
+$("home").onclick = $("back").onclick = () => show(true); $("go").onclick = () => show(false);
+$("onward").onclick = () => { load((at + 1) % LEVELS.length); show(false); };
+$("menu").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; if (+b.dataset.k !== at) load(+b.dataset.k); show(false); };
+$("ask").onclick = () => { $("rules").textContent = `${at + 1}. ${G.name}`; $("list").innerHTML = rules(L).map(r => `<li>${r}</li>`).join(""); $("keys").textContent = `Drag from the bee, and drag back to undo. On a keyboard, fly with ${turn ? "Q W E A S D" : "W E A D Z X"} and go back with Backspace. Stuck? The light bulb turns the right part of your line green and puts a red cross on your first mistake. Tap a green flower to go back to it.`; $("help").showModal(); };
+$("shut").onclick = () => $("help").close(); $("help").onclick = e => { if (e.target === $("help")) $("help").close(); };
+$("look").onclick = () => { $("help").close(); check(); }; $("check").onclick = check;
+const full = () => { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); r?.catch(() => {}); };
+for (const b of document.querySelectorAll(".full")) { b.onclick = full; b.hidden = !document.fullscreenEnabled; } // iPhones don't offer it
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || $("help").open) return; const key = e.key.toLowerCase();
+  if (key === "m") return mute(); if (key === "f" && document.fullscreenEnabled) return full(); if (key === "escape") return show(!menu); if (menu) return; if (key === "h") return check();
+  const d = (turn ? { d: 1, s: 0, a: 5, q: 4, w: 3, e: 2, arrowup: 3, arrowdown: 0 } : { d: 0, x: 1, z: 2, a: 3, w: 4, e: 5, arrowright: 0, arrowleft: 3 })[key];
+  if (key === "backspace") { e.preventDefault(); undo(); } else if (d !== undefined) { const m = next(line[line.length - 1], d); if (m >= 0) visit(m); }
+});
+hush(); load(save.at, Array.isArray(save.line) ? save.line : []); show(true);
 new ResizeObserver(size).observe($("stage")); addEventListener("resize", size);
 requestAnimationFrame(frame);
 }
